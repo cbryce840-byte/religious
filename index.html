@@ -59,6 +59,21 @@
     .tap-btn:active {
       transform: scale(0.96);
     }
+
+    .game-bubble {
+      background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.95) 0%, rgba(186, 230, 253, 0.78) 45%, rgba(56, 189, 248, 0.65) 100%);
+      box-shadow: inset 0 -6px 14px rgba(14, 165, 233, 0.35), 0 8px 18px rgba(2, 132, 199, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .game-bubble:hover {
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+    .game-bubble-popped {
+      transform: translate(-50%, -50%) scale(1.35) !important;
+      opacity: 0 !important;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -192,7 +207,7 @@
 
         <div>
           <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">2. Pick an Activity</p>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
             <button type="button" data-mode="wordbank"
               class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
               <span>📝</span><span>Word Bank</span>
@@ -204,6 +219,10 @@
             <button type="button" data-mode="truefalse"
               class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
               <span>✅</span><span>True or False</span>
+            </button>
+            <button type="button" data-mode="bubbles"
+              class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+              <span>🫧</span><span>Bubble Pop</span>
             </button>
             <button type="button" data-mode="lab"
               class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
@@ -237,6 +256,36 @@
           <button id="qNextBtn" type="button"
             class="tap-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow">
             Next Question ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- Bubble Pop Stage (20 Floating Bubble Questions) -->
+      <div id="bubbleStage" class="hidden bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="bubbleTopicTag" class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">🫧 Bubble Pop</span>
+          <span id="bubbleProgressTag" class="text-xs font-extrabold text-slate-500">Question 1 of 20</span>
+        </div>
+
+        <h3 id="bubblePrompt" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug"></h3>
+        <p class="text-xs font-bold text-sky-700">Tap the bubble with the right answer as it floats up!</p>
+
+        <!-- Floating Bubble Arena -->
+        <div id="bubbleArena"
+          class="relative w-full h-80 sm:h-96 rounded-3xl overflow-hidden border-4 border-sky-300 bg-gradient-to-b from-sky-100 via-cyan-50 to-indigo-100 shadow-inner select-none">
+        </div>
+
+        <!-- Bubble Feedback -->
+        <div id="bubbleFeedback" class="hidden rounded-2xl p-4 border-2"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <button id="bubbleHintReadBtn" type="button"
+            class="tap-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
+            📖 Peek at Notes
+          </button>
+          <button id="bubbleNextBtn" type="button"
+            class="tap-btn px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm shadow">
+            Next Bubble ➡️
           </button>
         </div>
       </div>
@@ -369,18 +418,98 @@
           <div id="stickerTray" class="flex flex-wrap gap-2 min-h-[44px] items-center"></div>
         </div>
 
-        <!-- Drop Canvas -->
+        <!-- Drop Canvas: Garden & Coral Ocean Lagoon -->
         <div id="stickerScene"
-          class="relative w-full h-72 sm:h-80 rounded-3xl overflow-hidden border-4 border-sky-300 shadow-inner select-none transition-colors"
-          style="background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 62%, #86efac 62%, #4ade80 100%);">
-          <!-- Decorative Sun / Moon & Clouds -->
-          <div id="sceneCelestial" class="absolute top-4 right-6 text-5xl pointer-events-none">☀️</div>
-          <div class="absolute top-6 left-8 text-4xl opacity-80 pointer-events-none">☁️</div>
-          <div class="absolute top-12 left-1/3 text-3xl opacity-75 pointer-events-none">☁️</div>
+          class="relative w-full h-80 sm:h-96 rounded-3xl overflow-hidden border-4 border-sky-300 shadow-inner select-none transition-colors">
+          <!-- Rich Illustrated SVG Scene (Garden Sky + Coral Ocean) -->
+          <svg id="sceneSvgDay" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 800 400" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#bae6fd"/>
+              </linearGradient>
+              <linearGradient id="seaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#06b6d4"/>
+                <stop offset="55%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+            </defs>
+            <!-- Sky -->
+            <rect x="0" y="0" width="800" height="215" fill="url(#skyGrad)"/>
+            <!-- Sun & Rays -->
+            <circle cx="705" cy="64" r="38" fill="#fde047" opacity="0.35"/>
+            <circle cx="705" cy="64" r="26" fill="#facc15"/>
+            <!-- Soft Clouds -->
+            <g fill="#ffffff" opacity="0.9">
+              <circle cx="130" cy="62" r="22"/><circle cx="156" cy="56" r="26"/><circle cx="182" cy="64" r="20"/>
+              <circle cx="410" cy="48" r="18"/><circle cx="432" cy="44" r="22"/><circle cx="454" cy="50" r="16"/>
+            </g>
+            <!-- Rolling Green Garden Island on Left -->
+            <path d="M0,175 Q140,120 310,185 L310,220 L0,220 Z" fill="#4ade80"/>
+            <path d="M0,190 Q110,155 260,205 L260,220 L0,220 Z" fill="#22c55e"/>
+            <!-- Little Garden Flowers -->
+            <circle cx="55" cy="182" r="6" fill="#f472b6"/><circle cx="55" cy="182" r="2.5" fill="#fde047"/>
+            <circle cx="115" cy="172" r="7" fill="#fb923c"/><circle cx="115" cy="172" r="3" fill="#fef08a"/>
+            <circle cx="185" cy="186" r="6" fill="#c084fc"/><circle cx="185" cy="186" r="2.5" fill="#fde047"/>
+            <!-- Sparkling Ocean Water -->
+            <path d="M0,210 Q100,198 200,210 T400,210 T600,210 T800,210 L800,400 L0,400 Z" fill="url(#seaGrad)"/>
+            <path d="M0,226 Q120,216 240,226 T480,226 T720,226 T800,226" fill="none" stroke="#67e8f9" stroke-width="3" opacity="0.5"/>
+            <!-- Sandy Ocean Floor -->
+            <path d="M0,358 Q200,338 420,356 T800,348 L800,400 L0,400 Z" fill="#fde68a"/>
+            <!-- Swaying Seaweed & Colorful Coral -->
+            <path d="M70,365 Q55,320 75,285 Q90,315 78,365 Z" fill="#10b981"/>
+            <path d="M98,365 Q115,325 96,295 Q85,325 94,365 Z" fill="#34d399"/>
+            <path d="M680,358 Q665,310 685,275 Q700,308 688,358 Z" fill="#10b981"/>
+            <path d="M715,356 Q735,318 718,288 Q705,318 712,356 Z" fill="#059669"/>
+            <!-- Coral Reefs -->
+            <circle cx="235" cy="354" r="18" fill="#fb7185"/>
+            <circle cx="255" cy="358" r="14" fill="#f43f5e"/>
+            <circle cx="535" cy="354" r="20" fill="#a78bfa"/>
+            <circle cx="560" cy="358" r="15" fill="#f472b6"/>
+            <!-- Tiny Ocean Bubbles -->
+            <g fill="#e0f2fe" opacity="0.55">
+              <circle cx="150" cy="300" r="4"/><circle cx="158" cy="278" r="3"/><circle cx="440" cy="310" r="5"/>
+              <circle cx="448" cy="282" r="3"/><circle cx="630" cy="295" r="4"/>
+            </g>
+          </svg>
+
+          <!-- Night Scene Overlay (shown when Night Sky is active) -->
+          <svg id="sceneSvgNight" class="hidden absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 800 400" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="nightSkyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0f172a"/>
+                <stop offset="100%" stop-color="#1e1b4b"/>
+              </linearGradient>
+              <linearGradient id="nightSeaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0e7490"/>
+                <stop offset="60%" stop-color="#1e3a8a"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+            </defs>
+            <rect x="0" y="0" width="800" height="215" fill="url(#nightSkyGrad)"/>
+            <!-- Glowing Moon & Stars -->
+            <circle cx="705" cy="64" r="26" fill="#fef08a"/>
+            <circle cx="716" cy="56" r="22" fill="#0f172a"/>
+            <g fill="#fef9c3">
+              <circle cx="90" cy="45" r="2.5"/><circle cx="180" cy="80" r="2"/><circle cx="290" cy="38" r="3"/>
+              <circle cx="380" cy="70" r="2"/><circle cx="510" cy="42" r="2.5"/><circle cx="590" cy="85" r="2"/>
+            </g>
+            <!-- Moonlit Garden Hill -->
+            <path d="M0,175 Q140,120 310,185 L310,220 L0,220 Z" fill="#15803d"/>
+            <path d="M0,190 Q110,155 260,205 L260,220 L0,220 Z" fill="#166534"/>
+            <!-- Night Ocean -->
+            <path d="M0,210 Q100,198 200,210 T400,210 T600,210 T800,210 L800,400 L0,400 Z" fill="url(#nightSeaGrad)"/>
+            <path d="M0,358 Q200,338 420,356 T800,348 L800,400 L0,400 Z" fill="#ca8a04" opacity="0.55"/>
+            <path d="M70,365 Q55,320 75,285 Q90,315 78,365 Z" fill="#059669"/>
+            <path d="M680,358 Q665,310 685,275 Q700,308 688,358 Z" fill="#059669"/>
+            <circle cx="235" cy="354" r="18" fill="#e11d48" opacity="0.8"/>
+            <circle cx="535" cy="354" r="20" fill="#7c3aed" opacity="0.8"/>
+          </svg>
+
           <div id="scenePlacedStickers" class="absolute inset-0"></div>
           <div id="sceneEmptyHint" class="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <span class="px-4 py-2 rounded-full bg-white/80 text-slate-700 font-bold text-xs sm:text-sm shadow-sm">
-              Drop stickers anywhere here! ✨
+            <span class="px-4 py-2 rounded-full bg-white/85 text-slate-800 font-extrabold text-xs sm:text-sm shadow">
+              Drop insects in the garden &amp; sea animals in the ocean! ✨
             </span>
           </div>
         </div>
@@ -909,58 +1038,82 @@
       }
     ];
 
-    // 50 Unique Stickers for the 50-Door Vault
+    // 20 Bubble Pop Questions (5 options each, 1 correct answer) across all 5 lessons
+    const BUBBLE_QUESTIONS = [
+      { id: "bp1", lessonId: 1, sentenceIndex: 0, prompt: "Who left his throne to cause confusion in Heaven?", choices: ["Lucifer", "Michael", "Adam", "Noah", "Gabriel"], answer: "Lucifer" },
+      { id: "bp2", lessonId: 1, sentenceIndex: 1, prompt: "Lucifer felt proud of his _______.", choices: ["beauty", "shoes", "crown", "wings", "throne"], answer: "beauty" },
+      { id: "bp3", lessonId: 1, sentenceIndex: 1, prompt: "Lucifer thought he should be made _______ with God.", choices: ["equal", "smaller", "friends", "stronger", "quiet"], answer: "equal" },
+      { id: "bp4", lessonId: 1, sentenceIndex: 2, prompt: "What grew in Lucifer's heart when angels worshipped God?", choices: ["jealousy", "happiness", "kindness", "patience", "peace"], answer: "jealousy" },
+      { id: "bp5", lessonId: 1, sentenceIndex: 3, prompt: "When God begged him to change his ways, Lucifer _______.", choices: ["refused", "listened", "obeyed", "smiled", "agreed"], answer: "refused" },
+      { id: "bp6", lessonId: 2, sentenceIndex: 0, prompt: "High treason means betrayal and _______.", choices: ["disloyalty", "kindness", "sharing", "friendship", "honesty"], answer: "disloyalty" },
+      { id: "bp7", lessonId: 2, sentenceIndex: 1, prompt: "What did Lucifer lose because he was too proud?", choices: ["knowledge", "his wings", "his voice", "his harp", "his name"], answer: "knowledge" },
+      { id: "bp8", lessonId: 2, sentenceIndex: 2, prompt: "Lucifer called a _______ to talk to the angels.", choices: ["meeting", "party", "picnic", "parade", "game"], answer: "meeting" },
+      { id: "bp9", lessonId: 2, sentenceIndex: 3, prompt: "The angels who did NOT follow Lucifer stayed _______ to God.", choices: ["faithful", "angry", "quiet", "jealous", "lost"], answer: "faithful" },
+      { id: "bp10", lessonId: 3, sentenceIndex: 0, prompt: "Lucifer continued to _______ against God and the laws of heaven.", choices: ["rebel", "sing", "pray", "bow", "listen"], answer: "rebel" },
+      { id: "bp11", lessonId: 3, sentenceIndex: 1, prompt: "Lucifer became the messenger of _______.", choices: ["lies", "truth", "love", "peace", "light"], answer: "lies" },
+      { id: "bp12", lessonId: 3, sentenceIndex: 2, prompt: "How many angels were cast out with Lucifer?", choices: ["one third", "one half", "all of them", "only two", "one tenth"], answer: "one third" },
+      { id: "bp13", lessonId: 3, sentenceIndex: 3, prompt: "What was Lucifer's new name?", choices: ["Satan", "Gabriel", "Noah", "David", "Peter"], answer: "Satan" },
+      { id: "bp14", lessonId: 4, sentenceIndex: 0, prompt: "Before anything was created, there was total _______.", choices: ["darkness", "sunshine", "rain", "wind", "trees"], answer: "darkness" },
+      { id: "bp15", lessonId: 4, sentenceIndex: 1, prompt: "On Day 1, God spoke and _______ appeared!", choices: ["light", "trees", "birds", "fish", "stars"], answer: "light" },
+      { id: "bp16", lessonId: 4, sentenceIndex: 2, prompt: "Did the special light on Day 1 come from the sun?", choices: ["No", "Yes", "Maybe", "Only at noon", "Sometimes"], answer: "No" },
+      { id: "bp17", lessonId: 4, sentenceIndex: 3, prompt: "God called the light _______.", choices: ["day", "night", "sky", "cloud", "sun"], answer: "day" },
+      { id: "bp18", lessonId: 5, sentenceIndex: 1, prompt: "What is the sky filled with air called?", choices: ["firmament", "ocean", "mountain", "forest", "desert"], answer: "firmament" },
+      { id: "bp19", lessonId: 5, sentenceIndex: 3, prompt: "What is the air we breathe IN called?", choices: ["oxygen", "carbon dioxide", "steam", "smoke", "dust"], answer: "oxygen" },
+      { id: "bp20", lessonId: 5, sentenceIndex: 3, prompt: "What is the air we breathe OUT called?", choices: ["carbon dioxide", "oxygen", "light", "rain", "wind"], answer: "carbon dioxide" }
+    ];
+
+    // 50 Unique Insects & Sea Animals Stickers for the 50-Door Vault
     const STICKERS = [
-      { id: 1, emoji: "⭐", name: "Shining Star" },
-      { id: 2, emoji: "☀️", name: "Day 1 Light" },
-      { id: 3, emoji: "🌙", name: "Night Moon" },
-      { id: 4, emoji: "👼", name: "Faithful Angel" },
-      { id: 5, emoji: "🌬️", name: "Fresh Air" },
-      { id: 6, emoji: "☁️", name: "Firmament Cloud" },
-      { id: 7, emoji: "🌱", name: "Growing Plant" },
-      { id: 8, emoji: "🦋", name: "Sky Butterfly" },
-      { id: 9, emoji: "🕊️", name: "Peace Dove" },
-      { id: 10, emoji: "🌈", name: "Promise Rainbow" },
-      { id: 11, emoji: "🛡️", name: "Truth Shield" },
-      { id: 12, emoji: "💛", name: "Kind Heart" },
-      { id: 13, emoji: "📖", name: "Wise Reader" },
-      { id: 14, emoji: "✨", name: "Bright Sparkle" },
-      { id: 15, emoji: "🦁", name: "Brave Lion" },
-      { id: 16, emoji: "🐘", name: "Gentle Giant" },
-      { id: 17, emoji: "🐝", name: "Busy Bee" },
-      { id: 18, emoji: "🌻", name: "Sunny Flower" },
-      { id: 19, emoji: "🌳", name: "Oxygen Tree" },
-      { id: 20, emoji: "🏆", name: "RE Champion" },
-      { id: 21, emoji: "🎈", name: "Joy Balloon" },
-      { id: 22, emoji: "🎨", name: "Circle Artist" },
-      { id: 23, emoji: "🚀", name: "Sky Explorer" },
-      { id: 24, emoji: "💎", name: "Bright Gem" },
-      { id: 25, emoji: "🌟", name: "Halfway Hero" },
-      { id: 26, emoji: "🐢", name: "Steady Turtle" },
-      { id: 27, emoji: "🐬", name: "Happy Dolphin" },
-      { id: 28, emoji: "🦅", name: "Soaring Eagle" },
-      { id: 29, emoji: "🍎", name: "Sweet Apple" },
-      { id: 30, emoji: "🎵", name: "Praise Song" },
-      { id: 31, emoji: "🔑", name: "Door Opener" },
-      { id: 32, emoji: "🧩", name: "Word Matcher" },
-      { id: 33, emoji: "🦉", name: "Wise Owl" },
-      { id: 34, emoji: "🌍", name: "Planet Earth" },
-      { id: 35, emoji: "🕯️", name: "Gentle Light" },
-      { id: 36, emoji: "🦊", name: "Clever Fox" },
-      { id: 37, emoji: "🐼", name: "Friendly Panda" },
-      { id: 38, emoji: "🐳", name: "Ocean Whale" },
-      { id: 39, emoji: "🌺", name: "Island Hibiscus" },
-      { id: 40, emoji: "🏅", name: "Gold Medal" },
-      { id: 41, emoji: "🎯", name: "Bullseye!" },
-      { id: 42, emoji: "🦒", name: "Tall Giraffe" },
-      { id: 43, emoji: "🦜", name: "Bright Parrot" },
-      { id: 44, emoji: "🍓", name: "Berry Best" },
-      { id: 45, emoji: "⚡", name: "Super Spark" },
-      { id: 46, emoji: "🦄", name: "Wonder Star" },
-      { id: 47, emoji: "🎓", name: "Grade 1S Scholar" },
-      { id: 48, emoji: "💫", name: "Shooting Star" },
-      { id: 49, emoji: "🎉", name: "Almost There!" },
-      { id: 50, emoji: "👑", name: "50-Sticker Crown" }
+      { id: 1, emoji: "🦋", name: "Monarch Butterfly" },
+      { id: 2, emoji: "🐬", name: "Happy Dolphin" },
+      { id: 3, emoji: "🐝", name: "Busy Honeybee" },
+      { id: 4, emoji: "🐢", name: "Green Sea Turtle" },
+      { id: 5, emoji: "🐞", name: "Lucky Ladybug" },
+      { id: 6, emoji: "🐠", name: "Tropical Clownfish" },
+      { id: 7, emoji: "🐛", name: "Garden Caterpillar" },
+      { id: 8, emoji: "🐳", name: "Spouting Whale" },
+      { id: 9, emoji: "🦗", name: "Jumping Cricket" },
+      { id: 10, emoji: "🐙", name: "Friendly Octopus" },
+      { id: 11, emoji: "🐌", name: "Curly Snail" },
+      { id: 12, emoji: "🦈", name: "Ocean Shark" },
+      { id: 13, emoji: "🐜", name: "Worker Ant" },
+      { id: 14, emoji: "🦀", name: "Beach Crab" },
+      { id: 15, emoji: "🪲", name: "Shiny Beetle" },
+      { id: 16, emoji: "🐡", name: "Pufferfish" },
+      { id: 17, emoji: "🦟", name: "Buzzing Mosquito" },
+      { id: 18, emoji: "🦞", name: "Red Lobster" },
+      { id: 19, emoji: "🪰", name: "Zooming Fly" },
+      { id: 20, emoji: "🐋", name: "Blue Whale" },
+      { id: 21, emoji: "🪱", name: "Wiggly Worm" },
+      { id: 22, emoji: "🦑", name: "Deep-Sea Squid" },
+      { id: 23, emoji: "🪳", name: "Brown Beetle Bug" },
+      { id: 24, emoji: "🦐", name: "Pink Shrimp" },
+      { id: 25, emoji: "🕷️", name: "Web Weaver Spider" },
+      { id: 26, emoji: "🪼", name: "Glowing Jellyfish" },
+      { id: 27, emoji: "🦂", name: "Desert Critter" },
+      { id: 28, emoji: "🐟", name: "Blue Reef Fish" },
+      { id: 29, emoji: "🦋", name: "Blue Morpho" },
+      { id: 30, emoji: "🐚", name: "Spiral Seashell" },
+      { id: 31, emoji: "🐝", name: "Bumblebee" },
+      { id: 32, emoji: "🦭", name: "Playful Seal" },
+      { id: 33, emoji: "🐞", name: "Spotty Bug" },
+      { id: 34, emoji: "🪸", name: "Rainbow Coral" },
+      { id: 35, emoji: "🐛", name: "Leaf Muncher" },
+      { id: 36, emoji: "🐳", name: "Gentle Giant Whale" },
+      { id: 37, emoji: "🦗", name: "Green Grasshopper" },
+      { id: 38, emoji: "🐬", name: "Leaping Dolphin" },
+      { id: 39, emoji: "🪲", name: "Emerald Beetle" },
+      { id: 40, emoji: "🐢", name: "Reef Sea Turtle" },
+      { id: 41, emoji: "🐜", name: "Strong Ant" },
+      { id: 42, emoji: "🐠", name: "Golden Angelfish" },
+      { id: 43, emoji: "🐌", name: "Slow & Steady Snail" },
+      { id: 44, emoji: "🐙", name: "Purple Octopus" },
+      { id: 45, emoji: "🦋", name: "Swallowtail Butterfly" },
+      { id: 46, emoji: "🦀", name: "Dancing Crab" },
+      { id: 47, emoji: "🐝", name: "Queen Bee" },
+      { id: 48, emoji: "🪼", name: "Ocean Jellyfish" },
+      { id: 49, emoji: "🐞", name: "Garden Protector" },
+      { id: 50, emoji: "🐋", name: "King of the Ocean" }
     ];
 
     // ==================== 2. APP STATE ====================
@@ -991,8 +1144,46 @@
       labMatchSolved: false,
       sceneBg: "sky",
       selectedTrayStickerId: null,
-      placedStickers: []
+      placedStickers: [],
+      bubbleIndex: 0,
+      bubbleSolvedCurrent: false,
+      activePool: [],
+      activeBubblePool: []
     };
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function rebuildShuffledPools() {
+      let pool = [];
+      if (state.playMode === "wordbank") pool = WORDBANK_QUESTIONS;
+      else if (state.playMode === "quiz") pool = QUIZ_QUESTIONS;
+      else if (state.playMode === "truefalse") pool = TRUEFALSE_QUESTIONS;
+
+      if (state.topicFilter !== "all") {
+        pool = pool.filter((q) => q.lessonId === state.topicFilter);
+      }
+      state.activePool = shuffleArray(pool).map((q) => {
+        const cloned = { ...q };
+        if (cloned.bank) cloned.bank = shuffleArray(cloned.bank);
+        if (cloned.options) cloned.options = shuffleArray(cloned.options);
+        return cloned;
+      });
+      state.questionIndex = 0;
+
+      let bPool = BUBBLE_QUESTIONS;
+      if (state.topicFilter !== "all") {
+        bPool = bPool.filter((q) => q.lessonId === state.topicFilter);
+      }
+      state.activeBubblePool = shuffleArray(bPool);
+      state.bubbleIndex = 0;
+    }
 
     function loadProgress() {
       try {
@@ -1176,6 +1367,7 @@
     function switchTab(tabName) {
       state.activeTab = tabName;
       stopSpeaking();
+      if (tabName !== "play") stopBubbleLoop();
 
       ["read", "play", "stickers"].forEach((t) => {
         const view = document.getElementById(`view-${t}`);
@@ -1200,6 +1392,10 @@
 
       if (tabName === "stickers") {
         renderStickerVault();
+      }
+      if (tabName === "play" && !state.answeredCurrent && !state.bubbleSolvedCurrent && state.selectedWord === null && state.highlightSentenceIndex === null) {
+        rebuildShuffledPools();
+        renderPlayStage();
       }
     }
 
@@ -1329,15 +1525,7 @@
 
     // ==================== 8. PLAY & PRACTICE ====================
     function getFilteredQuestions() {
-      let pool = [];
-      if (state.playMode === "wordbank") pool = WORDBANK_QUESTIONS;
-      else if (state.playMode === "quiz") pool = QUIZ_QUESTIONS;
-      else if (state.playMode === "truefalse") pool = TRUEFALSE_QUESTIONS;
-
-      if (state.topicFilter !== "all") {
-        pool = pool.filter((q) => q.lessonId === state.topicFilter);
-      }
-      return pool;
+      return state.activePool;
     }
 
     function renderTopicFilterPills() {
@@ -1358,9 +1546,10 @@
         btn.textContent = opt.label;
         btn.addEventListener("click", () => {
           state.topicFilter = opt.id;
-          state.questionIndex = 0;
           state.selectedWord = null;
           state.answeredCurrent = false;
+          state.bubbleSolvedCurrent = false;
+          rebuildShuffledPools();
           renderPlayStage();
         });
         container.appendChild(btn);
@@ -1386,6 +1575,18 @@
 
       const qStage = document.getElementById("questionStage");
       const labStage = document.getElementById("labStage");
+      const bubbleStage = document.getElementById("bubbleStage");
+
+      if (state.playMode === "bubbles") {
+        qStage.classList.add("hidden");
+        labStage.classList.add("hidden");
+        bubbleStage.classList.remove("hidden");
+        renderBubbleGame();
+        return;
+      }
+
+      stopBubbleLoop();
+      bubbleStage.classList.add("hidden");
 
       if (state.playMode === "lab") {
         qStage.classList.add("hidden");
@@ -1560,11 +1761,169 @@
     function goToNextQuestion() {
       const pool = getFilteredQuestions();
       if (pool.length > 0) {
-        state.questionIndex = (state.questionIndex + 1) % pool.length;
+        if (state.questionIndex + 1 >= pool.length) {
+          rebuildShuffledPools();
+        } else {
+          state.questionIndex += 1;
+        }
       }
       state.selectedWord = null;
       state.answeredCurrent = false;
       renderPlayStage();
+    }
+
+    // ==================== 8B. BUBBLE POP GAME (20 QUESTIONS) ====================
+    let bubbleRafId = null;
+    let bubbleItems = [];
+
+    function stopBubbleLoop() {
+      if (bubbleRafId !== null) {
+        cancelAnimationFrame(bubbleRafId);
+        bubbleRafId = null;
+      }
+    }
+
+    function getFilteredBubbleQuestions() {
+      return state.activeBubblePool;
+    }
+
+    function renderBubbleGame() {
+      stopBubbleLoop();
+      const pool = getFilteredBubbleQuestions();
+      const arena = document.getElementById("bubbleArena");
+      const fb = document.getElementById("bubbleFeedback");
+      fb.classList.add("hidden");
+
+      if (pool.length === 0) {
+        document.getElementById("bubbleTopicTag").textContent = "🫧 Bubble Pop";
+        document.getElementById("bubbleProgressTag").textContent = "";
+        document.getElementById("bubblePrompt").textContent = "Choose 'All Topics' to play all 20 Bubble Pop questions!";
+        arena.innerHTML = "";
+        return;
+      }
+
+      if (state.bubbleIndex >= pool.length) state.bubbleIndex = 0;
+      const q = pool[state.bubbleIndex];
+      const lesson = LESSONS.find((l) => l.id === q.lessonId);
+
+      document.getElementById("bubbleTopicTag").textContent = `🫧 ${lesson.icon} ${lesson.title}`;
+      document.getElementById("bubbleProgressTag").textContent = `Question ${state.bubbleIndex + 1} of ${pool.length}`;
+      document.getElementById("bubblePrompt").textContent = q.prompt;
+
+      // Shuffle choices for variety
+      const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
+      arena.innerHTML = "";
+      bubbleItems = [];
+
+      const lanes = [12, 31, 50, 69, 88];
+      shuffled.forEach((choiceText, idx) => {
+        const el = document.createElement("button");
+        el.type = "button";
+        el.className =
+          "game-bubble absolute -translate-x-1/2 -translate-y-1/2 w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center p-2 text-center font-extrabold text-slate-900 text-xs sm:text-sm leading-tight cursor-pointer";
+        el.textContent = choiceText;
+
+        const item = {
+          el,
+          choiceText,
+          x: lanes[idx % lanes.length],
+          y: 86 + (idx % 2) * 16 + idx * 5,
+          speed: 0.13 + (idx % 3) * 0.025,
+          swayPhase: idx * 1.7,
+          popped: false
+        };
+
+        el.style.left = `${item.x}%`;
+        el.style.top = `${item.y}%`;
+
+        el.addEventListener("click", () => handleBubblePop(q, item));
+        arena.appendChild(el);
+        bubbleItems.push(item);
+      });
+
+      function tick() {
+        bubbleItems.forEach((b) => {
+          if (b.popped) return;
+          b.y -= b.speed;
+          b.swayPhase += 0.03;
+          const swayX = b.x + Math.sin(b.swayPhase) * 3.5;
+          if (b.y < -14) {
+            b.y = 112;
+          }
+          b.el.style.left = `${swayX}%`;
+          b.el.style.top = `${b.y}%`;
+        });
+        bubbleRafId = requestAnimationFrame(tick);
+      }
+      bubbleRafId = requestAnimationFrame(tick);
+    }
+
+    function handleBubblePop(q, item) {
+      if (state.bubbleSolvedCurrent || item.popped) return;
+      item.popped = true;
+      item.el.classList.add("game-bubble-popped");
+
+      const fb = document.getElementById("bubbleFeedback");
+      fb.classList.remove("hidden");
+
+      if (item.choiceText === q.answer) {
+        state.bubbleSolvedCurrent = true;
+        stopBubbleLoop();
+        playChime();
+        triggerConfetti();
+        const unlocked = unlockNextSticker();
+
+        fb.className = "rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900";
+        fb.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-lg">🫧 Pop! Awesome job!</p>
+              <p class="text-sm font-medium mt-0.5">${
+                unlocked
+                  ? `You unlocked <strong>Door #${unlocked.id}: ${unlocked.emoji} ${unlocked.name}</strong>!`
+                  : `You already collected all 50 stickers!`
+              }</p>
+            </div>
+            <button id="bpNextInlineBtn" type="button" class="tap-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
+              Next Bubble ➡️
+            </button>
+          </div>`;
+        document.getElementById("bpNextInlineBtn").addEventListener("click", goToNextBubble);
+        if (unlocked) {
+          setTimeout(() => showUnlockModal(unlocked, true), 400);
+        }
+      } else {
+        playGentleBoop();
+        const lesson = LESSONS.find((l) => l.id === q.lessonId);
+        fb.className = "rounded-2xl p-4 border-2 bg-amber-50 border-amber-300 text-amber-950";
+        fb.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="font-extrabold text-base">💡 Not that bubble! Let's check your notes.</p>
+              <p class="text-xs sm:text-sm text-amber-900">Read the highlighted sentence in <strong>${lesson.title}</strong>, then pop the right bubble!</p>
+            </div>
+            <button id="bpReadHintBtn" type="button"
+              class="tap-btn px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs sm:text-sm shadow">
+              📖 Go Read &amp; Find It
+            </button>
+          </div>`;
+        document.getElementById("bpReadHintBtn").addEventListener("click", () => {
+          jumpToReadingHint(q.lessonId, q.sentenceIndex);
+        });
+      }
+    }
+
+    function goToNextBubble() {
+      const pool = getFilteredBubbleQuestions();
+      if (pool.length > 0) {
+        if (state.bubbleIndex + 1 >= pool.length) {
+          rebuildShuffledPools();
+        } else {
+          state.bubbleIndex += 1;
+        }
+      }
+      state.bubbleSolvedCurrent = false;
+      renderBubbleGame();
     }
 
     // ==================== 9. CREATION LAB ACTIVITIES ====================
@@ -1686,16 +2045,16 @@
       const placedLayer = document.getElementById("scenePlacedStickers");
       const emptyHint = document.getElementById("sceneEmptyHint");
       const sceneEl = document.getElementById("stickerScene");
-      const celestial = document.getElementById("sceneCelestial");
       if (!tray || !placedLayer || !sceneEl) return;
 
-      // Update background
+      const svgDay = document.getElementById("sceneSvgDay");
+      const svgNight = document.getElementById("sceneSvgNight");
       if (state.sceneBg === "night") {
-        sceneEl.style.background = "linear-gradient(180deg, #0f172a 0%, #1e293b 62%, #14532d 62%, #166534 100%)";
-        celestial.textContent = "🌙";
+        if (svgDay) svgDay.classList.add("hidden");
+        if (svgNight) svgNight.classList.remove("hidden");
       } else {
-        sceneEl.style.background = "linear-gradient(180deg, #7dd3fc 0%, #bae6fd 62%, #86efac 62%, #4ade80 100%)";
-        celestial.textContent = "☀️";
+        if (svgNight) svgNight.classList.add("hidden");
+        if (svgDay) svgDay.classList.remove("hidden");
       }
 
       // Render tray of unlocked stickers
@@ -1781,10 +2140,11 @@
       document.getElementById("readAloudBtn").addEventListener("click", toggleReadAloud);
       document.getElementById("practiceThisLessonBtn").addEventListener("click", () => {
         state.topicFilter = state.activeLessonId;
-        state.questionIndex = 0;
         state.selectedWord = null;
         state.answeredCurrent = false;
+        state.bubbleSolvedCurrent = false;
         state.returnedFromWrongQuestion = false;
+        rebuildShuffledPools();
         renderPlayStage();
         switchTab("play");
       });
@@ -1799,14 +2159,25 @@
       document.querySelectorAll(".mode-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.playMode = btn.dataset.mode;
-          state.questionIndex = 0;
           state.selectedWord = null;
           state.answeredCurrent = false;
+          state.bubbleSolvedCurrent = false;
+          rebuildShuffledPools();
           renderPlayStage();
         });
       });
 
       document.getElementById("qNextBtn").addEventListener("click", goToNextQuestion);
+      document.getElementById("bubbleNextBtn").addEventListener("click", goToNextBubble);
+      document.getElementById("bubbleHintReadBtn").addEventListener("click", () => {
+        const pool = getFilteredBubbleQuestions();
+        if (pool.length > 0) {
+          const q = pool[state.bubbleIndex];
+          jumpToReadingHint(q.lessonId, q.sentenceIndex);
+        } else {
+          switchTab("read");
+        }
+      });
       document.getElementById("qHintReadBtn").addEventListener("click", () => {
         const pool = getFilteredQuestions();
         if (pool.length > 0) {
@@ -1956,6 +2327,7 @@
       });
 
       // Initial render
+      rebuildShuffledPools();
       renderReadingCorner();
       renderPlayStage();
       renderStickerVault();
@@ -1965,4 +2337,4 @@
     window.addEventListener("DOMContentLoaded", init);
   </script>
 </body>
-            </html>
+</html>
