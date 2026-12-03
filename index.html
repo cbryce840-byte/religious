@@ -1,0 +1,1968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grade 1S Religious Education Adventure</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #eff6ff 0%, #fefce8 55%, #f0fdf4 100%);
+      min-height: 100vh;
+    }
+
+    @keyframes pulseHighlight {
+      0%, 100% {
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.35);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.55);
+        transform: scale(1.015);
+      }
+    }
+
+    .reading-highlight {
+      background: linear-gradient(90deg, #fef08a 0%, #fde68a 100%) !important;
+      border-color: #f59e0b !important;
+      animation: pulseHighlight 1.4s ease-in-out infinite;
+    }
+
+    @keyframes doorPop {
+      0% { transform: scale(0.75) rotate(-4deg); opacity: 0.4; }
+      60% { transform: scale(1.08) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    .sticker-pop {
+      animation: doorPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .door-locked {
+      background: linear-gradient(145deg, #334155 0%, #1e293b 100%);
+      border: 2px solid #475569;
+    }
+
+    .door-unlocked {
+      background: linear-gradient(145deg, #ffffff 0%, #fef9c3 100%);
+      border: 2px solid #f59e0b;
+    }
+
+    .tap-btn {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .tap-btn:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- Top Navigation & Progress Bar -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white text-xl shadow-md">
+            📖
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+              Grade 1S RE Adventure
+            </h1>
+            <p class="text-xs text-slate-500 font-medium">Read, Play &amp; Unlock 50 Stickers!</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="stickerCounterBtn" type="button"
+            class="tap-btn flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 font-bold text-xs sm:text-sm shadow-sm">
+            <span>🏆</span>
+            <span id="headerStickerCount">0 / 50</span>
+            <span class="hidden sm:inline">Stickers</span>
+          </button>
+
+          <button id="soundToggleBtn" type="button" aria-label="Toggle sound"
+            class="tap-btn w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-base"
+            title="Sound On/Off">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Tabs -->
+      <nav class="mt-3 grid grid-cols-3 gap-2" aria-label="Main sections">
+        <button id="tab-read" type="button" data-tab="read"
+          class="tab-btn tap-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border transition-all">
+          <span>📚</span>
+          <span>Read &amp; Learn</span>
+        </button>
+        <button id="tab-play" type="button" data-tab="play"
+          class="tab-btn tap-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border transition-all">
+          <span>🎮</span>
+          <span>Play &amp; Practice</span>
+        </button>
+        <button id="tab-stickers" type="button" data-tab="stickers"
+          class="tab-btn tap-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border transition-all">
+          <span>🌟</span>
+          <span>50 Sticker Vault</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Floating Return-to-Question Banner (shown when redirected from wrong answer) -->
+  <div id="returnBanner" class="hidden sticky top-[118px] sm:top-[122px] z-20 bg-amber-500 text-white shadow-lg border-b border-amber-600">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 text-sm font-bold">
+        <span>🔍</span>
+        <span>Read the highlighted yellow box below, then jump back to try again!</span>
+      </div>
+      <button id="backToQuestionBtn" type="button"
+        class="tap-btn px-4 py-1.5 rounded-full bg-white text-amber-800 font-extrabold text-xs sm:text-sm shadow hover:bg-amber-50">
+        ⬅️ Back to My Question
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-5 pb-16">
+
+    <!-- ==================== VIEW 1: READ & LEARN ==================== -->
+    <section id="view-read" class="space-y-5">
+      <!-- Lesson Selector Pills -->
+      <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Choose a Notebook Lesson to Read</p>
+        <div id="lessonPills" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Active Lesson Card -->
+      <div id="lessonCard" class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200">
+        <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
+          <div>
+            <span id="lessonDateBadge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700 mb-2"></span>
+            <h2 id="lessonTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900"></h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="readAloudBtn" type="button"
+              class="tap-btn px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-sm border border-indigo-200 flex items-center gap-1.5">
+              <span id="readAloudIcon">🗣️</span>
+              <span id="readAloudText">Read Aloud</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentences list (each individually targetable for Guided Highlight!) -->
+        <div id="lessonSentences" class="space-y-3"></div>
+
+        <!-- Key Words -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Key Words to Remember</p>
+          <div id="lessonKeywords" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Visual Mini-Illustration for Lesson 4 or Lesson 5 -->
+        <div id="lessonVisual" class="mt-6"></div>
+
+        <!-- Bottom Action -->
+        <div class="mt-6 pt-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm text-slate-500 font-medium">Ready to test what you just read?</p>
+          <button id="practiceThisLessonBtn" type="button"
+            class="tap-btn px-5 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-extrabold text-sm shadow-md flex items-center gap-2">
+            <span>🎮</span>
+            <span>Practice This Lesson!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PLAY & PRACTICE ==================== -->
+    <section id="view-play" class="hidden space-y-5">
+      <!-- Filter & Game Mode Controls -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 space-y-4">
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">1. Pick a Topic</p>
+          <div id="topicFilterPills" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">2. Pick an Activity</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-mode="wordbank"
+              class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+              <span>📝</span><span>Word Bank</span>
+            </button>
+            <button type="button" data-mode="quiz"
+              class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+              <span>🎯</span><span>Quick Quiz</span>
+            </button>
+            <button type="button" data-mode="truefalse"
+              class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+              <span>✅</span><span>True or False</span>
+            </button>
+            <button type="button" data-mode="lab"
+              class="mode-btn tap-btn p-2.5 rounded-xl border font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5">
+              <span>🎨</span><span>Creation Lab</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Standard Question Card (Word Bank, Quick Quiz, True/False) -->
+      <div id="questionStage" class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span id="qTopicTag" class="px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold"></span>
+          <span id="qProgressTag" class="text-xs font-bold text-slate-500"></span>
+        </div>
+
+        <h3 id="qPrompt" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug mb-5"></h3>
+
+        <!-- Dynamic Answer Area -->
+        <div id="qAnswerArea" class="space-y-3"></div>
+
+        <!-- Feedback Box -->
+        <div id="qFeedback" class="hidden mt-5 rounded-2xl p-4 border-2"></div>
+
+        <!-- Next / Skip Controls -->
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-100">
+          <button id="qHintReadBtn" type="button"
+            class="tap-btn px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
+            📖 Peek at Notes
+          </button>
+          <button id="qNextBtn" type="button"
+            class="tap-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow">
+            Next Question ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- Creation Lab Stage (Interactive Visual Activities) -->
+      <div id="labStage" class="hidden space-y-5">
+        <!-- Lab 1: Day 1 Light & Darkness Circle -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">Creation Day 1 Activity</span>
+            <span class="text-xs font-bold text-emerald-600">Earn a sticker when solved!</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900 mb-1">Colour the Circle: Light &amp; Darkness</h3>
+          <p class="text-sm text-slate-600 mb-5">
+            Just like in your notebook! Tap the <strong>top half</strong> to make it <strong>Light (Day)</strong> and the <strong>bottom half</strong> to make it <strong>Darkness (Night)</strong>.
+          </p>
+
+          <div class="flex flex-col sm:flex-row items-center gap-6 justify-center">
+            <div class="flex flex-col items-center">
+              <div class="w-48 h-48 rounded-full border-4 border-slate-800 overflow-hidden shadow-inner flex flex-col">
+                <button id="circleTopBtn" type="button"
+                  class="w-full h-1/2 flex items-center justify-center font-extrabold text-sm border-b-2 border-slate-800 transition-colors bg-slate-100 text-slate-500">
+                  Tap for Top
+                </button>
+                <button id="circleBottomBtn" type="button"
+                  class="w-full h-1/2 flex items-center justify-center font-extrabold text-sm transition-colors bg-slate-100 text-slate-500">
+                  Tap for Bottom
+                </button>
+              </div>
+              <p class="text-xs text-slate-500 font-semibold mt-2">Tap each half to cycle colors</p>
+            </div>
+
+            <div class="space-y-3 max-w-xs w-full">
+              <button id="checkCircleBtn" type="button"
+                class="tap-btn w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow">
+                Check My Circle ✨
+              </button>
+              <div id="circleFeedback" class="hidden rounded-xl p-3 text-sm font-bold border"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lab 2: Day 2 Air & Firmament Matcher -->
+        <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-bold">Creation Day 2 Activity</span>
+            <span class="text-xs font-bold text-emerald-600">Earn a sticker when all 4 match!</span>
+          </div>
+          <h3 class="text-xl font-extrabold text-slate-900 mb-1">Match the Air &amp; Sky Words</h3>
+          <p class="text-sm text-slate-600 mb-4">
+            Tap a word pill below, then tap the matching box!
+          </p>
+
+          <div id="labWordPool" class="flex flex-wrap gap-2 mb-5"></div>
+
+          <div id="labMatchRows" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="checkLabMatchBtn" type="button"
+              class="tap-btn py-3 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+              Check Matches ✅
+            </button>
+            <button id="resetLabMatchBtn" type="button"
+              class="tap-btn py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+              Reset
+            </button>
+          </div>
+          <div id="labMatchFeedback" class="hidden mt-4 rounded-xl p-3.5 text-sm font-bold border"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: 50 STICKER VAULT ==================== -->
+    <section id="view-stickers" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">🏆 50-Door Sticker Vault</h2>
+            <p class="text-sm text-slate-600 mt-0.5">
+              Every time you get an answer right, a locked door opens and reveals a brand-new sticker!
+            </p>
+          </div>
+          <button id="openResetModalBtn" type="button"
+            class="tap-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-700 text-slate-600 font-bold text-xs border border-slate-200">
+            🔄 Start Over
+          </button>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="mb-6">
+          <div class="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-1.5">
+            <span id="vaultProgressLabel">0 of 50 Stickers Unlocked</span>
+            <span id="vaultPercentLabel">0%</span>
+          </div>
+          <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+            <div id="vaultProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- 50 Doors Grid -->
+        <div id="stickerGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2.5"></div>
+      </div>
+
+      <!-- Drag & Drop Sticker Picture Scene -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">🎨 Sticker Picture Maker</h3>
+            <p class="text-sm text-slate-600">Drag your unlocked stickers (or tap a sticker, then tap the picture) to build your own Creation scene!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="sceneBgSkyBtn" type="button"
+              class="tap-btn px-3 py-1.5 rounded-xl bg-sky-100 text-sky-900 font-bold text-xs border border-sky-300">
+              🌤️ Day Sky
+            </button>
+            <button id="sceneBgNightBtn" type="button"
+              class="tap-btn px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs border border-slate-300">
+              🌙 Night Sky
+            </button>
+            <button id="clearSceneBtn" type="button"
+              class="tap-btn px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200">
+              🗑️ Clear Picture
+            </button>
+          </div>
+        </div>
+
+        <!-- Unlocked Stickers Tray -->
+        <div class="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-2">Your Unlocked Stickers (Drag or Tap to Pick):</p>
+          <div id="stickerTray" class="flex flex-wrap gap-2 min-h-[44px] items-center"></div>
+        </div>
+
+        <!-- Drop Canvas -->
+        <div id="stickerScene"
+          class="relative w-full h-72 sm:h-80 rounded-3xl overflow-hidden border-4 border-sky-300 shadow-inner select-none transition-colors"
+          style="background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 62%, #86efac 62%, #4ade80 100%);">
+          <!-- Decorative Sun / Moon & Clouds -->
+          <div id="sceneCelestial" class="absolute top-4 right-6 text-5xl pointer-events-none">☀️</div>
+          <div class="absolute top-6 left-8 text-4xl opacity-80 pointer-events-none">☁️</div>
+          <div class="absolute top-12 left-1/3 text-3xl opacity-75 pointer-events-none">☁️</div>
+          <div id="scenePlacedStickers" class="absolute inset-0"></div>
+          <div id="sceneEmptyHint" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <span class="px-4 py-2 rounded-full bg-white/80 text-slate-700 font-bold text-xs sm:text-sm shadow-sm">
+              Drop stickers anywhere here! ✨
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticker Unlock Celebration Modal -->
+  <div id="unlockModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border-4 border-amber-300 sticker-pop">
+      <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-1" id="modalDoorBadge">Door #1 Unlocked!</div>
+      <div class="text-7xl my-3" id="modalStickerEmoji">⭐</div>
+      <h3 class="text-2xl font-extrabold text-slate-900 mb-1" id="modalStickerName">Shining Star</h3>
+      <p class="text-sm text-slate-600 mb-5" id="modalStickerDesc">Awesome job! You unlocked a new sticker for your vault.</p>
+      <div class="flex gap-2 justify-center">
+        <button id="closeUnlockModalBtn" type="button"
+          class="tap-btn flex-1 py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow">
+          Keep Playing! 🎮
+        </button>
+        <button id="viewVaultFromModalBtn" type="button"
+          class="tap-btn py-3 px-4 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-sm">
+          Vault 🏆
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-200">
+      <div class="text-4xl mb-2">🔄</div>
+      <h3 class="text-xl font-extrabold text-slate-900 mb-2">Reset All 50 Stickers?</h3>
+      <p class="text-sm text-slate-600 mb-5">This will lock all 50 doors again so you can collect them from the beginning.</p>
+      <div class="flex gap-2">
+        <button id="cancelResetBtn" type="button"
+          class="tap-btn flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          Cancel
+        </button>
+        <button id="confirmResetBtn" type="button"
+          class="tap-btn flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 1. GROUNDED DATA FROM NOTEBOOK ====================
+    const LESSONS = [
+      {
+        id: 1,
+        shortTitle: "1. Steps to Revolt",
+        title: "Steps to Revolt",
+        date: "Nov 3 & Nov 10, 2026",
+        icon: "👑",
+        color: "indigo",
+        sentences: [
+          "Lucifer left his throne to cause trouble and confusion in Heaven.",
+          "He felt proud of his beauty and thought he should be made equal with God.",
+          "Jealousy grew in Lucifer's heart when he saw the angels worshipping God.",
+          "God begged and asked him to change his ways, but he refused to do so."
+        ],
+        keywords: ["trouble", "confusion", "proud", "equal", "jealousy", "change"],
+        keywordDefs: {
+          "trouble": "Causing problems or making things go wrong.",
+          "confusion": "When things are mixed up and hard to understand.",
+          "proud": "Thinking you are better than everyone else.",
+          "equal": "Being at the exact same level as someone else.",
+          "jealousy": "Feeling upset because someone has what you want.",
+          "change": "To stop doing wrong and start doing what is right."
+        }
+      },
+      {
+        id: 2,
+        shortTitle: "2. High Treason",
+        title: "High Treason",
+        date: "Nov 12, 2026",
+        icon: "⚖️",
+        color: "purple",
+        sentences: [
+          "High treason means betrayal and disloyalty.",
+          "Lucifer lost his knowledge because he was too proud of his beauty and brightness.",
+          "Lucifer called a meeting telling the angels he would no longer stand for God because God had taken away his rights.",
+          "Some of the angels agreed with Lucifer, while the others stayed faithful to God."
+        ],
+        keywords: ["high treason", "betrayal", "disloyalty", "knowledge", "faithful"],
+        keywordDefs: {
+          "high treason": "Betrayal and disloyalty — turning against someone you should obey.",
+          "betrayal": "Breaking a promise and hurting someone who trusted you.",
+          "disloyalty": "Not staying true or faithful to someone.",
+          "knowledge": "Smartness and understanding that helps you know what is right.",
+          "faithful": "Staying true and loyal to God."
+        }
+      },
+      {
+        id: 3,
+        shortTitle: "3. Decision Day",
+        title: "Decision Day in Heaven",
+        date: "Nov 13 & Nov 19, 2026",
+        icon: "🛡️",
+        color: "rose",
+        sentences: [
+          "There was war in heaven because Lucifer continued to rebel against God and the laws of heaven.",
+          "Lucifer, who was the messenger of truth and love, was now the messenger of lies.",
+          "God cast Lucifer and one third of the angels out of heaven.",
+          "Lucifer's new name was now Satan."
+        ],
+        keywords: ["war", "rebelled", "truth and love", "lies", "one third", "Satan"],
+        keywordDefs: {
+          "war": "A big fight between two sides.",
+          "rebelled": "Refused to obey rules and fought against God.",
+          "truth and love": "Always telling what is real and caring for others.",
+          "lies": "Things that are not true.",
+          "one third": "One part out of three equal parts (1/3 of the angels).",
+          "Satan": "Lucifer's new name after he was cast out of Heaven."
+        }
+      },
+      {
+        id: 4,
+        shortTitle: "4. Creation Day 1",
+        title: "Creation Story — Day 1",
+        date: "Nov 24, 2026",
+        icon: "☀️",
+        color: "amber",
+        sentences: [
+          "Before anything was created, there was total darkness everywhere.",
+          "On day one, God spoke and light appeared.",
+          "This was a special light that did not come from the sun.",
+          "God called the light day and the darkness night.",
+          "The evening and the morning were the first day."
+        ],
+        keywords: ["darkness", "light", "special light", "day", "night", "first day"],
+        keywordDefs: {
+          "darkness": "Total black with no light at all.",
+          "light": "Brightness that lets us see.",
+          "special light": "Light God spoke into existence — it did not come from the sun!",
+          "day": "The bright time God made when He called the light day.",
+          "night": "The dark time God made when He called the darkness night.",
+          "first day": "The very first evening and morning of Creation."
+        }
+      },
+      {
+        id: 5,
+        shortTitle: "5. Creation Day 2",
+        title: "Creation Week — Day 2",
+        date: "Nov 26 & Dec 1, 2026",
+        icon: "🌬️",
+        color: "sky",
+        sentences: [
+          "God thought about the people He was going to create and planned for all their needs.",
+          "On day two, God created the sky filled with air, which is called the firmament.",
+          "Plants, animals, and humans need air to stay alive, and air is all around us.",
+          "The air we breathe in is called oxygen, and the air we breathe out is called carbon dioxide."
+        ],
+        sentencePictures: [
+          { emoji: "💭", label: "God's Plan", bg: "bg-amber-100 border-amber-200 text-amber-900" },
+          { emoji: "☁️", label: "Firmament", bg: "bg-sky-100 border-sky-200 text-sky-900" },
+          { emoji: "🌱🐶", label: "Stay Alive", bg: "bg-emerald-100 border-emerald-200 text-emerald-900" },
+          { emoji: "😮‍💨💨", label: "In & Out", bg: "bg-indigo-100 border-indigo-200 text-indigo-900" }
+        ],
+        keywords: ["firmament", "air", "alive", "oxygen", "carbon dioxide"],
+        keywordDefs: {
+          "firmament": "The sky filled with air that God made on Day 2.",
+          "air": "What is all around us that we need to breathe.",
+          "alive": "Living and growing, like plants, animals, and people.",
+          "oxygen": "The good air we breathe IN to stay alive.",
+          "carbon dioxide": "The air we breathe OUT."
+        }
+      }
+    ];
+
+    // Word Bank Questions (Notebook activities + reinforcement)
+    const WORDBANK_QUESTIONS = [
+      {
+        id: "wb1",
+        lessonId: 1,
+        sentenceIndex: 0,
+        prompt: "Lucifer was causing _______ and confusion in heaven.",
+        bank: ["jealousy", "equal", "trouble", "change"],
+        answer: "trouble"
+      },
+      {
+        id: "wb2",
+        lessonId: 1,
+        sentenceIndex: 2,
+        prompt: "_______ grew in Lucifer's heart when he saw the angels worshipping God.",
+        bank: ["jealousy", "equal", "trouble", "change"],
+        answer: "jealousy"
+      },
+      {
+        id: "wb3",
+        lessonId: 1,
+        sentenceIndex: 3,
+        prompt: "God asked Lucifer to _______ his ways, but he refused to do so.",
+        bank: ["jealousy", "equal", "trouble", "change"],
+        answer: "change"
+      },
+      {
+        id: "wb4",
+        lessonId: 1,
+        sentenceIndex: 1,
+        prompt: "Lucifer wanted to be _______ with God.",
+        bank: ["jealousy", "equal", "trouble", "change"],
+        answer: "equal"
+      },
+      {
+        id: "wb5",
+        lessonId: 2,
+        sentenceIndex: 0,
+        prompt: "High treason means _______ and disloyalty.",
+        bank: ["betrayal", "knowledge", "faithful", "meeting"],
+        answer: "betrayal"
+      },
+      {
+        id: "wb6",
+        lessonId: 2,
+        sentenceIndex: 1,
+        prompt: "Lucifer lost his _______ because he was too proud of his beauty.",
+        bank: ["betrayal", "knowledge", "faithful", "meeting"],
+        answer: "knowledge"
+      },
+      {
+        id: "wb7",
+        lessonId: 2,
+        sentenceIndex: 3,
+        prompt: "Some of the angels agreed with Lucifer, while others stayed _______ to God.",
+        bank: ["betrayal", "knowledge", "faithful", "meeting"],
+        answer: "faithful"
+      },
+      {
+        id: "wb8",
+        lessonId: 3,
+        sentenceIndex: 0,
+        prompt: "There was _______ in heaven.",
+        bank: ["third", "rebelled", "war", "Satan", "lies"],
+        answer: "war"
+      },
+      {
+        id: "wb9",
+        lessonId: 3,
+        sentenceIndex: 0,
+        prompt: "Lucifer _______ against God and the laws of heaven.",
+        bank: ["third", "rebelled", "war", "Satan", "lies"],
+        answer: "rebelled"
+      },
+      {
+        id: "wb10",
+        lessonId: 3,
+        sentenceIndex: 2,
+        prompt: "One _______ of the angels were cast out of heaven with Lucifer.",
+        bank: ["third", "rebelled", "war", "Satan", "lies"],
+        answer: "third"
+      },
+      {
+        id: "wb11",
+        lessonId: 3,
+        sentenceIndex: 3,
+        prompt: "Lucifer's new name was _______.",
+        bank: ["third", "rebelled", "war", "Satan", "lies"],
+        answer: "Satan"
+      },
+      {
+        id: "wb12",
+        lessonId: 3,
+        sentenceIndex: 1,
+        prompt: "The most beautiful angel became a messenger of _______.",
+        bank: ["third", "rebelled", "war", "Satan", "lies"],
+        answer: "lies"
+      },
+      {
+        id: "wb13",
+        lessonId: 4,
+        sentenceIndex: 3,
+        prompt: "God called the light _______ and the darkness night.",
+        bank: ["day", "sun", "darkness", "first"],
+        answer: "day"
+      },
+      {
+        id: "wb14",
+        lessonId: 5,
+        sentenceIndex: 3,
+        prompt: "The air we breathe out is called _______.",
+        bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
+        answer: "carbon dioxide"
+      },
+      {
+        id: "wb15",
+        lessonId: 5,
+        sentenceIndex: 2,
+        prompt: "Humans, plants, and animals need air to stay _______.",
+        bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
+        answer: "alive"
+      },
+      {
+        id: "wb16",
+        lessonId: 5,
+        sentenceIndex: 3,
+        prompt: "_______ is the air we breathe in.",
+        bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
+        answer: "oxygen"
+      },
+      {
+        id: "wb17",
+        lessonId: 5,
+        sentenceIndex: 1,
+        prompt: "The sky filled with air is called the _______.",
+        bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
+        answer: "firmament"
+      },
+      {
+        id: "wb18",
+        lessonId: 5,
+        sentenceIndex: 2,
+        prompt: "_______ is all around us.",
+        bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
+        answer: "air"
+      }
+    ];
+
+    // Quick Quiz (Multiple Choice)
+    const QUIZ_QUESTIONS = [
+      {
+        id: "qz1",
+        lessonId: 1,
+        sentenceIndex: 1,
+        prompt: "Why did Lucifer think he should be made equal with God?",
+        options: [
+          "He felt proud of his beauty",
+          "He created the sun",
+          "He built a new sky"
+        ],
+        answer: "He felt proud of his beauty"
+      },
+      {
+        id: "qz2",
+        lessonId: 1,
+        sentenceIndex: 3,
+        prompt: "What did Lucifer do when God begged him to change his ways?",
+        options: [
+          "He said sorry right away",
+          "He refused to do so",
+          "He went to sleep"
+        ],
+        answer: "He refused to do so"
+      },
+      {
+        id: "qz3",
+        lessonId: 2,
+        sentenceIndex: 0,
+        prompt: "What does 'high treason' mean?",
+        options: [
+          "Helping a friend",
+          "Betrayal and disloyalty",
+          "Singing a loud song"
+        ],
+        answer: "Betrayal and disloyalty"
+      },
+      {
+        id: "qz4",
+        lessonId: 2,
+        sentenceIndex: 1,
+        prompt: "Why did Lucifer lose his knowledge?",
+        options: [
+          "He was too proud of his beauty and brightness",
+          "He forgot his notebook",
+          "He breathed carbon dioxide"
+        ],
+        answer: "He was too proud of his beauty and brightness"
+      },
+      {
+        id: "qz5",
+        lessonId: 2,
+        sentenceIndex: 2,
+        prompt: "What did Lucifer tell the angels at the meeting he called?",
+        options: [
+          "Let's clean up Heaven together",
+          "He would no longer stand for God",
+          "Let's worship God even more"
+        ],
+        answer: "He would no longer stand for God"
+      },
+      {
+        id: "qz6",
+        lessonId: 3,
+        sentenceIndex: 1,
+        prompt: "Before he rebelled, Lucifer was the messenger of what?",
+        options: [
+          "Darkness and night",
+          "Truth and love",
+          "Clouds and rain"
+        ],
+        answer: "Truth and love"
+      },
+      {
+        id: "qz7",
+        lessonId: 3,
+        sentenceIndex: 2,
+        prompt: "How many angels were cast out of heaven with Lucifer?",
+        options: [
+          "One third of the angels",
+          "All of the angels",
+          "Only two angels"
+        ],
+        answer: "One third of the angels"
+      },
+      {
+        id: "qz8",
+        lessonId: 4,
+        sentenceIndex: 0,
+        prompt: "What was everywhere before anything was created?",
+        options: [
+          "Bright sunshine",
+          "Total darkness",
+          "Tall trees"
+        ],
+        answer: "Total darkness"
+      },
+      {
+        id: "qz9",
+        lessonId: 4,
+        sentenceIndex: 2,
+        prompt: "Where did the special light on Day 1 come from?",
+        options: [
+          "From the sun",
+          "From a candle",
+          "God spoke and it appeared (not from the sun)"
+        ],
+        answer: "God spoke and it appeared (not from the sun)"
+      },
+      {
+        id: "qz10",
+        lessonId: 4,
+        sentenceIndex: 3,
+        prompt: "What did God call the darkness on Day 1?",
+        options: [
+          "Night",
+          "Day",
+          "Firmament"
+        ],
+        answer: "Night"
+      },
+      {
+        id: "qz11",
+        lessonId: 5,
+        sentenceIndex: 1,
+        prompt: "What did God create on Day 2 of creation?",
+        options: [
+          "The sky filled with air (firmament)",
+          "The sun and moon",
+          "Lions and tigers"
+        ],
+        answer: "The sky filled with air (firmament)"
+      },
+      {
+        id: "qz12",
+        lessonId: 5,
+        sentenceIndex: 3,
+        prompt: "Which gas is the air we breathe IN?",
+        options: [
+          "Carbon dioxide",
+          "Oxygen",
+          "Smoke"
+        ],
+        answer: "Oxygen"
+      }
+    ];
+
+    // True or False Questions
+    const TRUEFALSE_QUESTIONS = [
+      {
+        id: "tf1",
+        lessonId: 1,
+        sentenceIndex: 0,
+        prompt: "True or False: Lucifer left his throne to cause confusion in Heaven.",
+        answer: "True"
+      },
+      {
+        id: "tf2",
+        lessonId: 1,
+        sentenceIndex: 3,
+        prompt: "True or False: Lucifer listened to God and changed his ways right away.",
+        answer: "False"
+      },
+      {
+        id: "tf3",
+        lessonId: 2,
+        sentenceIndex: 3,
+        prompt: "True or False: All of the angels agreed with Lucifer and left God.",
+        answer: "False"
+      },
+      {
+        id: "tf4",
+        lessonId: 3,
+        sentenceIndex: 3,
+        prompt: "True or False: After being cast out of heaven, Lucifer's new name was Satan.",
+        answer: "True"
+      },
+      {
+        id: "tf5",
+        lessonId: 4,
+        sentenceIndex: 2,
+        prompt: "True or False: The light on Day 1 came from the sun.",
+        answer: "False"
+      },
+      {
+        id: "tf6",
+        lessonId: 4,
+        sentenceIndex: 4,
+        prompt: "True or False: The evening and the morning were the first day.",
+        answer: "True"
+      },
+      {
+        id: "tf7",
+        lessonId: 5,
+        sentenceIndex: 2,
+        prompt: "True or False: Only humans need air to stay alive; plants do not need air.",
+        answer: "False"
+      },
+      {
+        id: "tf8",
+        lessonId: 5,
+        sentenceIndex: 3,
+        prompt: "True or False: The air we breathe out is called carbon dioxide.",
+        answer: "True"
+      }
+    ];
+
+    // 50 Unique Stickers for the 50-Door Vault
+    const STICKERS = [
+      { id: 1, emoji: "⭐", name: "Shining Star" },
+      { id: 2, emoji: "☀️", name: "Day 1 Light" },
+      { id: 3, emoji: "🌙", name: "Night Moon" },
+      { id: 4, emoji: "👼", name: "Faithful Angel" },
+      { id: 5, emoji: "🌬️", name: "Fresh Air" },
+      { id: 6, emoji: "☁️", name: "Firmament Cloud" },
+      { id: 7, emoji: "🌱", name: "Growing Plant" },
+      { id: 8, emoji: "🦋", name: "Sky Butterfly" },
+      { id: 9, emoji: "🕊️", name: "Peace Dove" },
+      { id: 10, emoji: "🌈", name: "Promise Rainbow" },
+      { id: 11, emoji: "🛡️", name: "Truth Shield" },
+      { id: 12, emoji: "💛", name: "Kind Heart" },
+      { id: 13, emoji: "📖", name: "Wise Reader" },
+      { id: 14, emoji: "✨", name: "Bright Sparkle" },
+      { id: 15, emoji: "🦁", name: "Brave Lion" },
+      { id: 16, emoji: "🐘", name: "Gentle Giant" },
+      { id: 17, emoji: "🐝", name: "Busy Bee" },
+      { id: 18, emoji: "🌻", name: "Sunny Flower" },
+      { id: 19, emoji: "🌳", name: "Oxygen Tree" },
+      { id: 20, emoji: "🏆", name: "RE Champion" },
+      { id: 21, emoji: "🎈", name: "Joy Balloon" },
+      { id: 22, emoji: "🎨", name: "Circle Artist" },
+      { id: 23, emoji: "🚀", name: "Sky Explorer" },
+      { id: 24, emoji: "💎", name: "Bright Gem" },
+      { id: 25, emoji: "🌟", name: "Halfway Hero" },
+      { id: 26, emoji: "🐢", name: "Steady Turtle" },
+      { id: 27, emoji: "🐬", name: "Happy Dolphin" },
+      { id: 28, emoji: "🦅", name: "Soaring Eagle" },
+      { id: 29, emoji: "🍎", name: "Sweet Apple" },
+      { id: 30, emoji: "🎵", name: "Praise Song" },
+      { id: 31, emoji: "🔑", name: "Door Opener" },
+      { id: 32, emoji: "🧩", name: "Word Matcher" },
+      { id: 33, emoji: "🦉", name: "Wise Owl" },
+      { id: 34, emoji: "🌍", name: "Planet Earth" },
+      { id: 35, emoji: "🕯️", name: "Gentle Light" },
+      { id: 36, emoji: "🦊", name: "Clever Fox" },
+      { id: 37, emoji: "🐼", name: "Friendly Panda" },
+      { id: 38, emoji: "🐳", name: "Ocean Whale" },
+      { id: 39, emoji: "🌺", name: "Island Hibiscus" },
+      { id: 40, emoji: "🏅", name: "Gold Medal" },
+      { id: 41, emoji: "🎯", name: "Bullseye!" },
+      { id: 42, emoji: "🦒", name: "Tall Giraffe" },
+      { id: 43, emoji: "🦜", name: "Bright Parrot" },
+      { id: 44, emoji: "🍓", name: "Berry Best" },
+      { id: 45, emoji: "⚡", name: "Super Spark" },
+      { id: 46, emoji: "🦄", name: "Wonder Star" },
+      { id: 47, emoji: "🎓", name: "Grade 1S Scholar" },
+      { id: 48, emoji: "💫", name: "Shooting Star" },
+      { id: 49, emoji: "🎉", name: "Almost There!" },
+      { id: 50, emoji: "👑", name: "50-Sticker Crown" }
+    ];
+
+    // ==================== 2. APP STATE ====================
+    const STORAGE_KEY = "grade1s_re_stickers_v1";
+    let state = {
+      activeTab: "read",
+      activeLessonId: 1,
+      highlightSentenceIndex: null,
+      returnedFromWrongQuestion: false,
+      topicFilter: "all", // "all" or 1..5
+      playMode: "wordbank", // "wordbank" | "quiz" | "truefalse" | "lab"
+      questionIndex: 0,
+      selectedWord: null,
+      answeredCurrent: false,
+      unlockedCount: 0,
+      soundOn: true,
+      // Lab states
+      circleTop: 0, // 0=blank, 1=light(yellow), 2=dark(slate-900)
+      circleBottom: 0,
+      labCircleSolved: false,
+      labSelectedWord: null,
+      labMatches: {
+        firmament: null,
+        oxygen: null,
+        carbondioxide: null,
+        alive: null
+      },
+      labMatchSolved: false,
+      sceneBg: "sky",
+      selectedTrayStickerId: null,
+      placedStickers: []
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.unlockedCount === "number") {
+            state.unlockedCount = Math.max(0, Math.min(50, parsed.unlockedCount));
+          }
+          if (typeof parsed.soundOn === "boolean") {
+            state.soundOn = parsed.soundOn;
+          }
+          if (Array.isArray(parsed.placedStickers)) {
+            state.placedStickers = parsed.placedStickers;
+          }
+          if (parsed.sceneBg === "sky" || parsed.sceneBg === "night") {
+            state.sceneBg = parsed.sceneBg;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            unlockedCount: state.unlockedCount,
+            soundOn: state.soundOn,
+            placedStickers: state.placedStickers,
+            sceneBg: state.sceneBg
+          })
+        );
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    // ==================== 3. SOUND EFFECTS (Web Audio API) ====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playChime() {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.08);
+        osc.stop(now + idx * 0.08 + 0.26);
+      });
+    }
+
+    function playGentleBoop() {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.exponentialRampToValueAtTime(200, now + 0.22);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.25);
+    }
+
+    function triggerConfetti() {
+      if (typeof confetti === "function") {
+        confetti({
+          particleCount: 70,
+          spread: 65,
+          origin: { y: 0.65 }
+        });
+      }
+    }
+
+    // ==================== 4. SPEECH SYNTHESIS (READ ALOUD) ====================
+    let isSpeaking = false;
+    function stopSpeaking() {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      isSpeaking = false;
+      updateReadAloudBtn();
+    }
+
+    function toggleReadAloud() {
+      if (!("speechSynthesis" in window)) return;
+      if (isSpeaking) {
+        stopSpeaking();
+        return;
+      }
+      const lesson = LESSONS.find((l) => l.id === state.activeLessonId);
+      if (!lesson) return;
+      window.speechSynthesis.cancel();
+      const text = `${lesson.title}. ` + lesson.sentences.join(" ");
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.9;
+      utter.pitch = 1.05;
+      utter.onend = () => {
+        isSpeaking = false;
+        updateReadAloudBtn();
+      };
+      utter.onerror = () => {
+        isSpeaking = false;
+        updateReadAloudBtn();
+      };
+      isSpeaking = true;
+      updateReadAloudBtn();
+      window.speechSynthesis.speak(utter);
+    }
+
+    function updateReadAloudBtn() {
+      const icon = document.getElementById("readAloudIcon");
+      const txt = document.getElementById("readAloudText");
+      if (isSpeaking) {
+        icon.textContent = "⏹️";
+        txt.textContent = "Stop Reading";
+      } else {
+        icon.textContent = "🗣️";
+        txt.textContent = "Read Aloud";
+      }
+    }
+
+    // ==================== 5. STICKER UNLOCKING ====================
+    function unlockNextSticker() {
+      if (state.unlockedCount >= 50) {
+        return null;
+      }
+      state.unlockedCount += 1;
+      saveProgress();
+      updateStickerHeader();
+      renderStickerVault();
+      return STICKERS[state.unlockedCount - 1];
+    }
+
+    function showUnlockModal(sticker, isNewUnlock) {
+      const modal = document.getElementById("unlockModal");
+      document.getElementById("modalDoorBadge").textContent = isNewUnlock
+        ? `🎉 Door #${sticker.id} Unlocked!`
+        : `Door #${sticker.id} Sticker`;
+      document.getElementById("modalStickerEmoji").textContent = sticker.emoji;
+      document.getElementById("modalStickerName").textContent = sticker.name;
+      document.getElementById("modalStickerDesc").textContent = isNewUnlock
+        ? `Way to go! You now have ${state.unlockedCount} of 50 stickers!`
+        : `You unlocked this sticker in your 50-Door Vault!`;
+      modal.classList.remove("hidden");
+    }
+
+    function updateStickerHeader() {
+      document.getElementById("headerStickerCount").textContent = `${state.unlockedCount} / 50`;
+    }
+
+    // ==================== 6. TAB & NAVIGATION ====================
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      stopSpeaking();
+
+      ["read", "play", "stickers"].forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tabName) {
+          view.classList.remove("hidden");
+          btn.className =
+            "tab-btn tap-btn py-2.5 px-3 rounded-xl font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border bg-indigo-600 text-white border-indigo-600 shadow-md transition-all";
+        } else {
+          view.classList.add("hidden");
+          btn.className =
+            "tab-btn tap-btn py-2.5 px-3 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border bg-slate-50 hover:bg-slate-100 text-slate-600 border-slate-200 transition-all";
+        }
+      });
+
+      const returnBanner = document.getElementById("returnBanner");
+      if (tabName === "read" && state.returnedFromWrongQuestion) {
+        returnBanner.classList.remove("hidden");
+      } else {
+        returnBanner.classList.add("hidden");
+      }
+
+      if (tabName === "stickers") {
+        renderStickerVault();
+      }
+    }
+
+    // ==================== 7. RENDER READING CORNER ====================
+    function renderReadingCorner() {
+      const pillsEl = document.getElementById("lessonPills");
+      pillsEl.innerHTML = "";
+      LESSONS.forEach((lesson) => {
+        const active = lesson.id === state.activeLessonId;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "tap-btn px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center gap-1.5"
+          : "tap-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm flex items-center gap-1.5";
+        btn.innerHTML = `<span>${lesson.icon}</span><span>${lesson.shortTitle}</span>`;
+        btn.addEventListener("click", () => {
+          stopSpeaking();
+          state.activeLessonId = lesson.id;
+          state.highlightSentenceIndex = null;
+          renderReadingCorner();
+        });
+        pillsEl.appendChild(btn);
+      });
+
+      const lesson = LESSONS.find((l) => l.id === state.activeLessonId);
+      document.getElementById("lessonDateBadge").textContent = `📅 ${lesson.date}`;
+      document.getElementById("lessonTitle").textContent = `${lesson.icon} ${lesson.title}`;
+
+      const sentencesEl = document.getElementById("lessonSentences");
+      sentencesEl.innerHTML = "";
+      lesson.sentences.forEach((sent, idx) => {
+        const isHighlighted = state.highlightSentenceIndex === idx;
+        const box = document.createElement("div");
+        box.id = `lesson-sentence-${idx}`;
+        box.className =
+          "p-4 rounded-2xl border-2 transition-all text-base sm:text-lg leading-relaxed font-medium " +
+          (isHighlighted
+            ? "reading-highlight text-slate-900 font-bold"
+            : "bg-slate-50 border-slate-100 text-slate-800");
+
+        const badgeHtml = isHighlighted
+          ? `<span class="inline-block mr-2 px-2.5 py-0.5 rounded-full bg-amber-600 text-white text-xs font-extrabold align-middle">👀 Look Here!</span>`
+          : `<span class="inline-block mr-2 w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold text-center leading-6">${idx + 1}</span>`;
+
+        const pic = lesson.sentencePictures && lesson.sentencePictures[idx];
+        if (pic) {
+          box.className += " flex items-center gap-3.5";
+          box.innerHTML = `
+            <div class="shrink-0 w-16 h-16 rounded-2xl border ${pic.bg} flex flex-col items-center justify-center shadow-sm">
+              <span class="text-2xl leading-none">${pic.emoji}</span>
+              <span class="text-[10px] font-extrabold mt-1 leading-none">${pic.label}</span>
+            </div>
+            <div class="flex-1">${badgeHtml}${highlightKeywordsInText(sent, lesson.keywords)}</div>`;
+        } else {
+          box.innerHTML = badgeHtml + highlightKeywordsInText(sent, lesson.keywords);
+        }
+        sentencesEl.appendChild(box);
+      });
+
+      const kwEl = document.getElementById("lessonKeywords");
+      kwEl.innerHTML = "";
+      kwEl.className = "grid grid-cols-1 sm:grid-cols-2 gap-2.5";
+      lesson.keywords.forEach((kw) => {
+        const def = (lesson.keywordDefs && lesson.keywordDefs[kw]) || "";
+        const card = document.createElement("div");
+        card.className = "p-3 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-2.5";
+        card.innerHTML = `
+          <span class="shrink-0 px-2.5 py-1 rounded-full bg-amber-200 text-amber-950 font-extrabold text-xs">${kw}</span>
+          <span class="text-xs sm:text-sm text-slate-700 font-medium leading-snug">${def}</span>`;
+        kwEl.appendChild(card);
+      });
+
+      const visualEl = document.getElementById("lessonVisual");
+      if (lesson.id === 4) {
+        visualEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center gap-4">
+            <div class="w-24 h-24 rounded-full border-4 border-slate-800 overflow-hidden shrink-0 flex flex-col shadow">
+              <div class="h-1/2 bg-yellow-300 flex items-center justify-center text-[11px] font-extrabold text-slate-900 border-b-2 border-slate-800">LIGHT</div>
+              <div class="h-1/2 bg-slate-900 flex items-center justify-center text-[11px] font-extrabold text-white">DARKNESS</div>
+            </div>
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">Notebook Picture: Day 1 Circle</h4>
+              <p class="text-xs sm:text-sm text-slate-700 mt-0.5">God called the <strong>light</strong> day, and the <strong>darkness</strong> night. Remember: this special light did not come from the sun!</p>
+            </div>
+          </div>`;
+      } else if (lesson.id === 5) {
+        visualEl.innerHTML = `
+          <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-white rounded-xl p-3 border border-sky-100 flex items-center gap-3">
+              <span class="text-3xl">😮‍💨</span>
+              <div>
+                <p class="font-extrabold text-emerald-700 text-sm">Breathe IN = Oxygen</p>
+                <p class="text-xs text-slate-600">Air our bodies take in to stay alive.</p>
+              </div>
+            </div>
+            <div class="bg-white rounded-xl p-3 border border-sky-100 flex items-center gap-3">
+              <span class="text-3xl">💨</span>
+              <div>
+                <p class="font-extrabold text-sky-700 text-sm">Breathe OUT = Carbon Dioxide</p>
+                <p class="text-xs text-slate-600">The air we breathe out into the sky (firmament).</p>
+              </div>
+            </div>
+          </div>`;
+      } else {
+        visualEl.innerHTML = "";
+      }
+
+      if (state.highlightSentenceIndex !== null) {
+        setTimeout(() => {
+          const target = document.getElementById(`lesson-sentence-${state.highlightSentenceIndex}`);
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        }, 80);
+      }
+    }
+
+    function highlightKeywordsInText(text, keywords) {
+      let result = text;
+      keywords.forEach((kw) => {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const regex = new RegExp(`\\b(${escaped})\\b`, "gi");
+        result = result.replace(regex, `<strong class="text-indigo-700 underline decoration-amber-400 decoration-2 underline-offset-2">$1</strong>`);
+      });
+      return result;
+    }
+
+    // ==================== 8. PLAY & PRACTICE ====================
+    function getFilteredQuestions() {
+      let pool = [];
+      if (state.playMode === "wordbank") pool = WORDBANK_QUESTIONS;
+      else if (state.playMode === "quiz") pool = QUIZ_QUESTIONS;
+      else if (state.playMode === "truefalse") pool = TRUEFALSE_QUESTIONS;
+
+      if (state.topicFilter !== "all") {
+        pool = pool.filter((q) => q.lessonId === state.topicFilter);
+      }
+      return pool;
+    }
+
+    function renderTopicFilterPills() {
+      const container = document.getElementById("topicFilterPills");
+      container.innerHTML = "";
+
+      const options = [{ id: "all", label: "🌟 All Topics" }].concat(
+        LESSONS.map((l) => ({ id: l.id, label: `${l.icon} ${l.shortTitle}` }))
+      );
+
+      options.forEach((opt) => {
+        const active = state.topicFilter === opt.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = active
+          ? "tap-btn px-3 py-1.5 rounded-full bg-indigo-600 text-white font-extrabold text-xs shadow-sm"
+          : "tap-btn px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs";
+        btn.textContent = opt.label;
+        btn.addEventListener("click", () => {
+          state.topicFilter = opt.id;
+          state.questionIndex = 0;
+          state.selectedWord = null;
+          state.answeredCurrent = false;
+          renderPlayStage();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderModeButtons() {
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        const m = btn.dataset.mode;
+        if (m === state.playMode) {
+          btn.className =
+            "mode-btn tap-btn p-2.5 rounded-xl border bg-amber-400 text-slate-900 border-amber-500 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-sm";
+        } else {
+          btn.className =
+            "mode-btn tap-btn p-2.5 rounded-xl border bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5";
+        }
+      });
+    }
+
+    function renderPlayStage() {
+      renderTopicFilterPills();
+      renderModeButtons();
+
+      const qStage = document.getElementById("questionStage");
+      const labStage = document.getElementById("labStage");
+
+      if (state.playMode === "lab") {
+        qStage.classList.add("hidden");
+        labStage.classList.remove("hidden");
+        renderLabCircle();
+        renderLabMatcher();
+        return;
+      }
+
+      labStage.classList.add("hidden");
+      qStage.classList.remove("hidden");
+
+      const pool = getFilteredQuestions();
+      if (pool.length === 0) {
+        document.getElementById("qTopicTag").textContent = "No questions";
+        document.getElementById("qProgressTag").textContent = "";
+        document.getElementById("qPrompt").textContent = "Try choosing 'All Topics' or another activity mode!";
+        document.getElementById("qAnswerArea").innerHTML = "";
+        document.getElementById("qFeedback").classList.add("hidden");
+        return;
+      }
+
+      if (state.questionIndex >= pool.length) state.questionIndex = 0;
+      const q = pool[state.questionIndex];
+      const lesson = LESSONS.find((l) => l.id === q.lessonId);
+
+      document.getElementById("qTopicTag").textContent = `${lesson.icon} ${lesson.title}`;
+      document.getElementById("qProgressTag").textContent = `Question ${state.questionIndex + 1} of ${pool.length}`;
+      document.getElementById("qFeedback").classList.add("hidden");
+
+      const answerArea = document.getElementById("qAnswerArea");
+      answerArea.innerHTML = "";
+
+      if (state.playMode === "wordbank") {
+        // Replace _______ with an interactive blank pill
+        const filledText = state.selectedWord
+          ? `<span class="inline-block px-3 py-0.5 mx-1 rounded-lg bg-indigo-100 text-indigo-800 border-2 border-indigo-400">${state.selectedWord}</span>`
+          : `<span class="inline-block px-5 py-0.5 mx-1 rounded-lg bg-slate-100 text-slate-400 border-2 border-dashed border-slate-300">_______</span>`;
+        document.getElementById("qPrompt").innerHTML = q.prompt.replace("_______", filledText);
+
+        const bankLabel = document.createElement("p");
+        bankLabel.className = "text-xs font-bold uppercase tracking-wider text-slate-400";
+        bankLabel.textContent = "Tap a word from the Word Bank:";
+        answerArea.appendChild(bankLabel);
+
+        const bankWrap = document.createElement("div");
+        bankWrap.className = "flex flex-wrap gap-2.5";
+        q.bank.forEach((word) => {
+          const isPicked = state.selectedWord === word;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = state.answeredCurrent;
+          btn.className = isPicked
+            ? "tap-btn px-4 py-2.5 rounded-xl bg-indigo-600 text-white font-extrabold text-base shadow border-2 border-indigo-700"
+            : "tap-btn px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-slate-800 font-bold text-base border-2 border-amber-200";
+          btn.textContent = word;
+          btn.addEventListener("click", () => {
+            if (state.answeredCurrent) return;
+            state.selectedWord = word;
+            renderPlayStage();
+          });
+          bankWrap.appendChild(btn);
+        });
+        answerArea.appendChild(bankWrap);
+
+        const checkBtn = document.createElement("button");
+        checkBtn.type = "button";
+        checkBtn.disabled = !state.selectedWord || state.answeredCurrent;
+        checkBtn.className =
+          "tap-btn mt-3 px-6 py-3 rounded-xl font-extrabold text-sm shadow transition-all " +
+          (state.selectedWord && !state.answeredCurrent
+            ? "bg-emerald-500 hover:bg-emerald-600 text-white"
+            : "bg-slate-200 text-slate-400 cursor-not-allowed");
+        checkBtn.textContent = "Check Answer ✨";
+        checkBtn.addEventListener("click", () => handleAnswerSubmit(q, state.selectedWord));
+        answerArea.appendChild(checkBtn);
+      } else if (state.playMode === "quiz") {
+        document.getElementById("qPrompt").textContent = q.prompt;
+        q.options.forEach((opt, i) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = state.answeredCurrent;
+          btn.className =
+            "tap-btn w-full text-left p-4 rounded-2xl bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-300 font-bold text-base text-slate-800 flex items-center gap-3";
+          const letter = ["A", "B", "C"][i];
+          btn.innerHTML = `<span class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-700 font-extrabold flex items-center justify-center shrink-0">${letter}</span><span>${opt}</span>`;
+          btn.addEventListener("click", () => handleAnswerSubmit(q, opt));
+          answerArea.appendChild(btn);
+        });
+      } else if (state.playMode === "truefalse") {
+        document.getElementById("qPrompt").textContent = q.prompt;
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-2 gap-3";
+        ["True", "False"].forEach((val) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.disabled = state.answeredCurrent;
+          btn.className =
+            val === "True"
+              ? "tap-btn py-5 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border-2 border-emerald-300 text-emerald-900 font-extrabold text-xl"
+              : "tap-btn py-5 px-4 rounded-2xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-300 text-rose-900 font-extrabold text-xl";
+          btn.textContent = val === "True" ? "✅ True" : "❌ False";
+          btn.addEventListener("click", () => handleAnswerSubmit(q, val));
+          grid.appendChild(btn);
+        });
+        answerArea.appendChild(grid);
+      }
+    }
+
+    function handleAnswerSubmit(question, userChoice) {
+      const fb = document.getElementById("qFeedback");
+      fb.classList.remove("hidden");
+
+      const isCorrect = userChoice.trim().toLowerCase() === question.answer.trim().toLowerCase();
+
+      if (isCorrect) {
+        state.answeredCurrent = true;
+        playChime();
+        triggerConfetti();
+        const unlocked = unlockNextSticker();
+
+        fb.className = "mt-5 rounded-2xl p-4 border-2 bg-emerald-50 border-emerald-300 text-emerald-900";
+        fb.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="font-extrabold text-lg">🎉 Awesome! That's right!</p>
+              <p class="text-sm font-medium mt-0.5">${
+                unlocked
+                  ? `You unlocked <strong>Door #${unlocked.id}: ${unlocked.emoji} ${unlocked.name}</strong>!`
+                  : `You already collected all 50 stickers! Super star!`
+              }</p>
+            </div>
+            <button id="fbNextBtn" type="button" class="tap-btn px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm">
+              Next ➡️
+            </button>
+          </div>`;
+        document.getElementById("fbNextBtn").addEventListener("click", goToNextQuestion);
+
+        if (unlocked) {
+          setTimeout(() => showUnlockModal(unlocked, true), 450);
+        }
+      } else {
+        playGentleBoop();
+        const lesson = LESSONS.find((l) => l.id === question.lessonId);
+        fb.className = "mt-5 rounded-2xl p-4 border-2 bg-amber-50 border-amber-300 text-amber-950";
+        fb.innerHTML = `
+          <div class="space-y-3">
+            <div>
+              <p class="font-extrabold text-base sm:text-lg">💡 Almost! Let's check your notes to find the answer.</p>
+              <p class="text-sm text-amber-900 mt-0.5">Read the highlighted sentence in <strong>${lesson.title}</strong>, then come right back and try again!</p>
+            </div>
+            <button id="goReadHintBtn" type="button"
+              class="tap-btn px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm shadow flex items-center gap-2">
+              <span>📖</span>
+              <span>Go Read &amp; Find It (${lesson.shortTitle})</span>
+            </button>
+          </div>`;
+        document.getElementById("goReadHintBtn").addEventListener("click", () => {
+          jumpToReadingHint(question.lessonId, question.sentenceIndex);
+        });
+      }
+    }
+
+    function jumpToReadingHint(lessonId, sentenceIndex) {
+      state.activeLessonId = lessonId;
+      state.highlightSentenceIndex = sentenceIndex;
+      state.returnedFromWrongQuestion = true;
+      renderReadingCorner();
+      switchTab("read");
+    }
+
+    function goToNextQuestion() {
+      const pool = getFilteredQuestions();
+      if (pool.length > 0) {
+        state.questionIndex = (state.questionIndex + 1) % pool.length;
+      }
+      state.selectedWord = null;
+      state.answeredCurrent = false;
+      renderPlayStage();
+    }
+
+    // ==================== 9. CREATION LAB ACTIVITIES ====================
+    function renderLabCircle() {
+      const topBtn = document.getElementById("circleTopBtn");
+      const botBtn = document.getElementById("circleBottomBtn");
+
+      const styles = [
+        { cls: "bg-slate-100 text-slate-500", text: "Tap to Colour" },
+        { cls: "bg-yellow-300 text-slate-900", text: "☀️ LIGHT (Day)" },
+        { cls: "bg-slate-900 text-white", text: "🌙 DARKNESS (Night)" }
+      ];
+
+      topBtn.className = `w-full h-1/2 flex items-center justify-center font-extrabold text-sm border-b-2 border-slate-800 transition-colors ${styles[state.circleTop].cls}`;
+      topBtn.textContent = styles[state.circleTop].text;
+
+      botBtn.className = `w-full h-1/2 flex items-center justify-center font-extrabold text-sm transition-colors ${styles[state.circleBottom].cls}`;
+      botBtn.textContent = styles[state.circleBottom].text;
+    }
+
+    const LAB_MATCH_TARGETS = [
+      { key: "firmament", prompt: "The sky filled with air" },
+      { key: "oxygen", prompt: "The air we breathe IN" },
+      { key: "carbondioxide", prompt: "The air we breathe OUT" },
+      { key: "alive", prompt: "Why plants, animals & humans need air" }
+    ];
+
+    const LAB_WORDS = [
+      { key: "oxygen", label: "oxygen" },
+      { key: "firmament", label: "firmament" },
+      { key: "alive", label: "to stay alive" },
+      { key: "carbondioxide", label: "carbon dioxide" }
+    ];
+
+    function renderLabMatcher() {
+      const pool = document.getElementById("labWordPool");
+      pool.innerHTML = "";
+      LAB_WORDS.forEach((w) => {
+        const isSelected = state.labSelectedWord === w.key;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = isSelected
+          ? "tap-btn px-4 py-2 rounded-xl bg-indigo-600 text-white font-extrabold text-sm shadow"
+          : "tap-btn px-4 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-sm border border-sky-300";
+        btn.textContent = w.label;
+        btn.addEventListener("click", () => {
+          state.labSelectedWord = w.key;
+          renderLabMatcher();
+        });
+        pool.appendChild(btn);
+      });
+
+      const rows = document.getElementById("labMatchRows");
+      rows.innerHTML = "";
+      LAB_MATCH_TARGETS.forEach((t) => {
+        const placedKey = state.labMatches[t.key];
+        const placedObj = LAB_WORDS.find((w) => w.key === placedKey);
+        const box = document.createElement("button");
+        box.type = "button";
+        box.className =
+          "tap-btn text-left p-3.5 rounded-2xl border-2 transition-all " +
+          (placedObj
+            ? "bg-indigo-50 border-indigo-300"
+            : "bg-slate-50 hover:bg-slate-100 border-dashed border-slate-300");
+        box.innerHTML = `
+          <p class="text-xs font-bold text-slate-500">${t.prompt}</p>
+          <p class="text-base font-extrabold mt-1 ${placedObj ? "text-indigo-800" : "text-slate-400"}">
+            ${placedObj ? placedObj.label : "Tap to place word"}
+          </p>`;
+        box.addEventListener("click", () => {
+          if (state.labSelectedWord) {
+            state.labMatches[t.key] = state.labSelectedWord;
+            state.labSelectedWord = null;
+            renderLabMatcher();
+          }
+        });
+        rows.appendChild(box);
+      });
+    }
+
+    // ==================== 10. 50-DOOR STICKER VAULT ====================
+    function renderStickerVault() {
+      const grid = document.getElementById("stickerGrid");
+      grid.innerHTML = "";
+
+      const pct = Math.round((state.unlockedCount / 50) * 100);
+      document.getElementById("vaultProgressLabel").textContent = `${state.unlockedCount} of 50 Stickers Unlocked`;
+      document.getElementById("vaultPercentLabel").textContent = `${pct}%`;
+      document.getElementById("vaultProgressBar").style.width = `${pct}%`;
+
+      STICKERS.forEach((sticker) => {
+        const isUnlocked = sticker.id <= state.unlockedCount;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "tap-btn aspect-square rounded-2xl flex flex-col items-center justify-center p-1 shadow-sm transition-all " +
+          (isUnlocked ? "door-unlocked hover:scale-105" : "door-locked opacity-90");
+
+        if (isUnlocked) {
+          btn.innerHTML = `
+            <span class="text-2xl sm:text-3xl leading-none">${sticker.emoji}</span>
+            <span class="text-[10px] font-extrabold text-amber-800 mt-1">#${sticker.id}</span>`;
+          btn.title = `${sticker.name} (Unlocked)`;
+          btn.addEventListener("click", () => showUnlockModal(sticker, false));
+        } else {
+          btn.innerHTML = `
+            <span class="text-lg sm:text-xl leading-none">🔒</span>
+            <span class="text-[10px] font-bold text-slate-300 mt-1">#${sticker.id}</span>`;
+          btn.title = `Door #${sticker.id} (Locked - answer a question to open!)`;
+        }
+        grid.appendChild(btn);
+      });
+
+      renderStickerScene();
+    }
+
+    function renderStickerScene() {
+      const tray = document.getElementById("stickerTray");
+      const placedLayer = document.getElementById("scenePlacedStickers");
+      const emptyHint = document.getElementById("sceneEmptyHint");
+      const sceneEl = document.getElementById("stickerScene");
+      const celestial = document.getElementById("sceneCelestial");
+      if (!tray || !placedLayer || !sceneEl) return;
+
+      // Update background
+      if (state.sceneBg === "night") {
+        sceneEl.style.background = "linear-gradient(180deg, #0f172a 0%, #1e293b 62%, #14532d 62%, #166534 100%)";
+        celestial.textContent = "🌙";
+      } else {
+        sceneEl.style.background = "linear-gradient(180deg, #7dd3fc 0%, #bae6fd 62%, #86efac 62%, #4ade80 100%)";
+        celestial.textContent = "☀️";
+      }
+
+      // Render tray of unlocked stickers
+      tray.innerHTML = "";
+      if (state.unlockedCount === 0) {
+        tray.innerHTML = `<span class="text-xs font-bold text-amber-800">Answer a question in Play &amp; Practice to unlock your first sticker!</span>`;
+      } else {
+        for (let i = 0; i < state.unlockedCount; i++) {
+          const st = STICKERS[i];
+          const isPicked = state.selectedTrayStickerId === st.id;
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.draggable = true;
+          chip.className =
+            "tap-btn w-11 h-11 rounded-xl flex items-center justify-center text-2xl bg-white border-2 shadow-sm cursor-grab active:cursor-grabbing " +
+            (isPicked ? "border-indigo-600 ring-2 ring-indigo-300 scale-105" : "border-amber-300 hover:border-amber-400");
+          chip.textContent = st.emoji;
+          chip.title = `Drag or tap ${st.name}`;
+
+          chip.addEventListener("dragstart", (e) => {
+            e.dataTransfer.setData("text/plain", JSON.stringify({ type: "new", stickerId: st.id }));
+          });
+          chip.addEventListener("click", () => {
+            state.selectedTrayStickerId = state.selectedTrayStickerId === st.id ? null : st.id;
+            renderStickerScene();
+          });
+          tray.appendChild(chip);
+        }
+      }
+
+      // Render placed stickers on canvas
+      placedLayer.innerHTML = "";
+      emptyHint.style.display = state.placedStickers.length === 0 ? "flex" : "none";
+
+      state.placedStickers.forEach((item, idx) => {
+        const st = STICKERS.find((x) => x.id === item.stickerId);
+        if (!st) return;
+        const el = document.createElement("div");
+        el.draggable = true;
+        el.className = "absolute -translate-x-1/2 -translate-y-1/2 cursor-move group select-none";
+        el.style.left = `${item.x}%`;
+        el.style.top = `${item.y}%`;
+        el.innerHTML = `
+          <span class="text-4xl sm:text-5xl drop-shadow-md block">${st.emoji}</span>
+          <button type="button" aria-label="Remove sticker"
+            class="hidden group-hover:flex absolute -top-2 -right-2 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-extrabold items-center justify-center shadow">×</button>`;
+
+        el.addEventListener("dragstart", (e) => {
+          e.dataTransfer.setData("text/plain", JSON.stringify({ type: "move", index: idx }));
+        });
+        el.querySelector("button").addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.placedStickers.splice(idx, 1);
+          saveProgress();
+          renderStickerScene();
+        });
+        placedLayer.appendChild(el);
+      });
+    }
+
+    // ==================== 11. INIT & EVENT WIRING ====================
+    function init() {
+      loadProgress();
+      updateStickerHeader();
+      document.getElementById("soundToggleBtn").textContent = state.soundOn ? "🔊" : "🔇";
+
+      // Main Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById("stickerCounterBtn").addEventListener("click", () => switchTab("stickers"));
+
+      // Sound Toggle
+      document.getElementById("soundToggleBtn").addEventListener("click", () => {
+        state.soundOn = !state.soundOn;
+        document.getElementById("soundToggleBtn").textContent = state.soundOn ? "🔊" : "🔇";
+        saveProgress();
+        if (state.soundOn) playChime();
+      });
+
+      // Reading Corner controls
+      document.getElementById("readAloudBtn").addEventListener("click", toggleReadAloud);
+      document.getElementById("practiceThisLessonBtn").addEventListener("click", () => {
+        state.topicFilter = state.activeLessonId;
+        state.questionIndex = 0;
+        state.selectedWord = null;
+        state.answeredCurrent = false;
+        state.returnedFromWrongQuestion = false;
+        renderPlayStage();
+        switchTab("play");
+      });
+
+      document.getElementById("backToQuestionBtn").addEventListener("click", () => {
+        state.returnedFromWrongQuestion = false;
+        state.highlightSentenceIndex = null;
+        switchTab("play");
+      });
+
+      // Play Mode Buttons
+      document.querySelectorAll(".mode-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.playMode = btn.dataset.mode;
+          state.questionIndex = 0;
+          state.selectedWord = null;
+          state.answeredCurrent = false;
+          renderPlayStage();
+        });
+      });
+
+      document.getElementById("qNextBtn").addEventListener("click", goToNextQuestion);
+      document.getElementById("qHintReadBtn").addEventListener("click", () => {
+        const pool = getFilteredQuestions();
+        if (pool.length > 0) {
+          const q = pool[state.questionIndex];
+          jumpToReadingHint(q.lessonId, q.sentenceIndex);
+        } else {
+          switchTab("read");
+        }
+      });
+
+      // Lab Circle Buttons
+      document.getElementById("circleTopBtn").addEventListener("click", () => {
+        state.circleTop = (state.circleTop + 1) % 3;
+        renderLabCircle();
+      });
+      document.getElementById("circleBottomBtn").addEventListener("click", () => {
+        state.circleBottom = (state.circleBottom + 1) % 3;
+        renderLabCircle();
+      });
+      document.getElementById("checkCircleBtn").addEventListener("click", () => {
+        const fb = document.getElementById("circleFeedback");
+        fb.classList.remove("hidden");
+        if (state.circleTop === 1 && state.circleBottom === 2) {
+          playChime();
+          triggerConfetti();
+          fb.className = "rounded-xl p-3 text-sm font-bold border bg-emerald-50 border-emerald-300 text-emerald-800";
+          fb.textContent = "🎉 Perfect! Light (Day) on top and Darkness (Night) on bottom!";
+          if (!state.labCircleSolved) {
+            state.labCircleSolved = true;
+            const unlocked = unlockNextSticker();
+            if (unlocked) setTimeout(() => showUnlockModal(unlocked, true), 400);
+          }
+        } else {
+          playGentleBoop();
+          fb.className = "rounded-xl p-3 text-sm font-bold border bg-amber-50 border-amber-300 text-amber-900";
+          fb.innerHTML = `Not quite! Make the top <strong>Light (Yellow)</strong> and bottom <strong>Darkness (Black)</strong>. <button id="labCircleReadBtn" type="button" class="underline font-extrabold ml-1">Read Day 1</button>`;
+          document.getElementById("labCircleReadBtn").addEventListener("click", () => jumpToReadingHint(4, 3));
+        }
+      });
+
+      // Lab Matcher Buttons
+      document.getElementById("checkLabMatchBtn").addEventListener("click", () => {
+        const fb = document.getElementById("labMatchFeedback");
+        fb.classList.remove("hidden");
+        const allRight = LAB_MATCH_TARGETS.every((t) => state.labMatches[t.key] === t.key);
+        if (allRight) {
+          playChime();
+          triggerConfetti();
+          fb.className = "mt-4 rounded-xl p-3.5 text-sm font-bold border bg-emerald-50 border-emerald-300 text-emerald-800";
+          fb.textContent = "🎉 All 4 matches are spot on! Great job learning about Day 2!";
+          if (!state.labMatchSolved) {
+            state.labMatchSolved = true;
+            const unlocked = unlockNextSticker();
+            if (unlocked) setTimeout(() => showUnlockModal(unlocked, true), 400);
+          }
+        } else {
+          playGentleBoop();
+          fb.className = "mt-4 rounded-xl p-3.5 text-sm font-bold border bg-amber-50 border-amber-300 text-amber-900";
+          fb.innerHTML = `Almost! Check your Day 2 notes to see which air goes where. <button id="labMatchReadBtn" type="button" class="underline font-extrabold ml-1">Go Read Day 2</button>`;
+          document.getElementById("labMatchReadBtn").addEventListener("click", () => jumpToReadingHint(5, 3));
+        }
+      });
+
+      document.getElementById("resetLabMatchBtn").addEventListener("click", () => {
+        state.labSelectedWord = null;
+        state.labMatches = { firmament: null, oxygen: null, carbondioxide: null, alive: null };
+        document.getElementById("labMatchFeedback").classList.add("hidden");
+        renderLabMatcher();
+      });
+
+      // Modals
+      document.getElementById("closeUnlockModalBtn").addEventListener("click", () => {
+        document.getElementById("unlockModal").classList.add("hidden");
+      });
+      document.getElementById("viewVaultFromModalBtn").addEventListener("click", () => {
+        document.getElementById("unlockModal").classList.add("hidden");
+        switchTab("stickers");
+      });
+
+      document.getElementById("openResetModalBtn").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.remove("hidden");
+      });
+      document.getElementById("cancelResetBtn").addEventListener("click", () => {
+        document.getElementById("resetModal").classList.add("hidden");
+      });
+      document.getElementById("confirmResetBtn").addEventListener("click", () => {
+        state.unlockedCount = 0;
+        state.labCircleSolved = false;
+        state.labMatchSolved = false;
+        state.placedStickers = [];
+        state.selectedTrayStickerId = null;
+        saveProgress();
+        updateStickerHeader();
+        renderStickerVault();
+        document.getElementById("resetModal").classList.add("hidden");
+      });
+
+      // Sticker Picture Scene Drop & Tap-to-Place
+      const sceneEl = document.getElementById("stickerScene");
+      sceneEl.addEventListener("dragover", (e) => {
+        e.preventDefault();
+      });
+      sceneEl.addEventListener("drop", (e) => {
+        e.preventDefault();
+        const rect = sceneEl.getBoundingClientRect();
+        const x = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(10, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+        try {
+          const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+          if (payload.type === "new" && payload.stickerId) {
+            state.placedStickers.push({ stickerId: payload.stickerId, x, y });
+          } else if (payload.type === "move" && typeof payload.index === "number" && state.placedStickers[payload.index]) {
+            state.placedStickers[payload.index].x = x;
+            state.placedStickers[payload.index].y = y;
+          }
+          saveProgress();
+          renderStickerScene();
+        } catch (err) {
+          // Ignore invalid drag payload
+        }
+      });
+      sceneEl.addEventListener("click", (e) => {
+        if (!state.selectedTrayStickerId) return;
+        const rect = sceneEl.getBoundingClientRect();
+        const x = Math.max(6, Math.min(94, ((e.clientX - rect.left) / rect.width) * 100));
+        const y = Math.max(10, Math.min(90, ((e.clientY - rect.top) / rect.height) * 100));
+        state.placedStickers.push({ stickerId: state.selectedTrayStickerId, x, y });
+        state.selectedTrayStickerId = null;
+        saveProgress();
+        renderStickerScene();
+      });
+
+      document.getElementById("sceneBgSkyBtn").addEventListener("click", () => {
+        state.sceneBg = "sky";
+        saveProgress();
+        renderStickerScene();
+      });
+      document.getElementById("sceneBgNightBtn").addEventListener("click", () => {
+        state.sceneBg = "night";
+        saveProgress();
+        renderStickerScene();
+      });
+      document.getElementById("clearSceneBtn").addEventListener("click", () => {
+        state.placedStickers = [];
+        saveProgress();
+        renderStickerScene();
+      });
+
+      // Initial render
+      renderReadingCorner();
+      renderPlayStage();
+      renderStickerVault();
+      switchTab("read");
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+            </html>
