@@ -562,7 +562,52 @@
     const LESSONS = [
       {
         id: 1,
-        shortTitle: "1. Steps to Revolt",
+        shortTitle: "1. Always There Was God",
+        title: "Always There Was God",
+        date: "Sept 22 & Sept 24, 2026",
+        icon: "🌌",
+        color: "indigo",
+        sentences: [
+          "Before there was anything on earth, there was nothing but total darkness.",
+          "However, there were three living beings: God the Father, God the Son, and God the Holy Spirit.",
+          "They created beautiful worlds and planets that shone brightly in the blackness of space.",
+          "Only God can make something out of nothing.",
+          "By the word of the Lord the heavens were made; He spoke and it came to be (Psalm 33:6-9)."
+        ],
+        keywords: ["darkness", "three living beings", "planets", "nothing", "commanded"],
+        keywordDefs: {
+          "darkness": "Total black with nothing on earth yet.",
+          "three living beings": "God the Father, God the Son, and God the Holy Spirit.",
+          "planets": "Big round worlds in space that God created.",
+          "nothing": "Zero — only God can make something out of nothing!",
+          "commanded": "Spoke with power so it happened right away."
+        }
+      },
+      {
+        id: 2,
+        shortTitle: "2. What God Wants Most",
+        title: "What God Wants Most",
+        date: "Sept 29 & Oct 1, 2026",
+        icon: "🎶",
+        color: "teal",
+        sentences: [
+          "God created angels who could think, talk, love, and worship Him.",
+          "He made Lucifer the most beautiful and brilliant angel.",
+          "Lucifer sat beside God, and the light from God shone brightly on his face.",
+          "Lucifer had a special singing voice (his talent), and he was the leader of the choir."
+        ],
+        keywords: ["angels", "worship", "brilliant", "talent", "choir"],
+        keywordDefs: {
+          "angels": "Special helpers God made who can think, talk, love, and worship Him.",
+          "worship": "Showing deep love and honor to God.",
+          "brilliant": "Shining super bright and smart.",
+          "talent": "A special gift you are very good at, like singing.",
+          "choir": "A group of singers making music together."
+        }
+      },
+      {
+        id: 3,
+        shortTitle: "3. Steps to Revolt",
         title: "Steps to Revolt",
         date: "Nov 3 & Nov 10, 2026",
         icon: "👑",
@@ -584,8 +629,8 @@
         }
       },
       {
-        id: 2,
-        shortTitle: "2. High Treason",
+        id: 4,
+        shortTitle: "4. High Treason",
         title: "High Treason",
         date: "Nov 12, 2026",
         icon: "⚖️",
@@ -606,8 +651,8 @@
         }
       },
       {
-        id: 3,
-        shortTitle: "3. Decision Day",
+        id: 5,
+        shortTitle: "5. Decision Day",
         title: "Decision Day in Heaven",
         date: "Nov 13 & Nov 19, 2026",
         icon: "🛡️",
@@ -629,8 +674,8 @@
         }
       },
       {
-        id: 4,
-        shortTitle: "4. Creation Day 1",
+        id: 6,
+        shortTitle: "6. Creation Day 1",
         title: "Creation Story — Day 1",
         date: "Nov 24, 2026",
         icon: "☀️",
@@ -653,8 +698,8 @@
         }
       },
       {
-        id: 5,
-        shortTitle: "5. Creation Day 2",
+        id: 7,
+        shortTitle: "7. Creation Day 2",
         title: "Creation Week — Day 2",
         date: "Nov 26 & Dec 1, 2026",
         icon: "🌬️",
@@ -684,9 +729,17 @@
 
     // Word Bank Questions (Notebook activities + reinforcement)
     const WORDBANK_QUESTIONS = [
+      { id: "wb_t1_1", lessonId: 1, sentenceIndex: 0, prompt: "Before there was anything on earth, there was total _______.", bank: ["darkness", "sunshine", "rain", "trees"], answer: "darkness" },
+      { id: "wb_t1_2", lessonId: 1, sentenceIndex: 1, prompt: "There were three living beings: God the Father, God the Son, and God the _______.", bank: ["Holy Spirit", "angels", "planets", "stars"], answer: "Holy Spirit" },
+      { id: "wb_t1_3", lessonId: 1, sentenceIndex: 3, prompt: "Only God can make something out of _______.", bank: ["nothing", "wood", "clay", "water"], answer: "nothing" },
+      { id: "wb_t1_4", lessonId: 1, sentenceIndex: 2, prompt: "They created beautiful worlds and _______ that shone brightly in space.", bank: ["planets", "houses", "boats", "cars"], answer: "planets" },
+      { id: "wb_t2_1", lessonId: 2, sentenceIndex: 0, prompt: "God created _______ who could think, talk, love, and worship Him.", bank: ["angels", "robots", "trees", "clouds"], answer: "angels" },
+      { id: "wb_t2_2", lessonId: 2, sentenceIndex: 1, prompt: "The name of the most beautiful and brilliant angel was _______.", bank: ["Lucifer", "Noah", "Adam", "David"], answer: "Lucifer" },
+      { id: "wb_t2_3", lessonId: 2, sentenceIndex: 2, prompt: "Lucifer sat _______ God, and God's light shone on his face.", bank: ["beside", "far from", "behind", "under"], answer: "beside" },
+      { id: "wb_t2_4", lessonId: 2, sentenceIndex: 3, prompt: "Lucifer had a special singing voice and was the leader of the _______.", bank: ["choir", "ocean", "garden", "planets"], answer: "choir" },
       {
         id: "wb1",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 0,
         prompt: "Lucifer was causing _______ and confusion in heaven.",
         bank: ["jealousy", "equal", "trouble", "change"],
@@ -694,7 +747,7 @@
       },
       {
         id: "wb2",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 2,
         prompt: "_______ grew in Lucifer's heart when he saw the angels worshipping God.",
         bank: ["jealousy", "equal", "trouble", "change"],
@@ -702,7 +755,7 @@
       },
       {
         id: "wb3",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 3,
         prompt: "God asked Lucifer to _______ his ways, but he refused to do so.",
         bank: ["jealousy", "equal", "trouble", "change"],
@@ -710,7 +763,7 @@
       },
       {
         id: "wb4",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 1,
         prompt: "Lucifer wanted to be _______ with God.",
         bank: ["jealousy", "equal", "trouble", "change"],
@@ -718,7 +771,7 @@
       },
       {
         id: "wb5",
-        lessonId: 2,
+        lessonId: 4,
         sentenceIndex: 0,
         prompt: "High treason means _______ and disloyalty.",
         bank: ["betrayal", "knowledge", "faithful", "meeting"],
@@ -726,7 +779,7 @@
       },
       {
         id: "wb6",
-        lessonId: 2,
+        lessonId: 4,
         sentenceIndex: 1,
         prompt: "Lucifer lost his _______ because he was too proud of his beauty.",
         bank: ["betrayal", "knowledge", "faithful", "meeting"],
@@ -734,7 +787,7 @@
       },
       {
         id: "wb7",
-        lessonId: 2,
+        lessonId: 4,
         sentenceIndex: 3,
         prompt: "Some of the angels agreed with Lucifer, while others stayed _______ to God.",
         bank: ["betrayal", "knowledge", "faithful", "meeting"],
@@ -742,7 +795,7 @@
       },
       {
         id: "wb8",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 0,
         prompt: "There was _______ in heaven.",
         bank: ["third", "rebelled", "war", "Satan", "lies"],
@@ -750,7 +803,7 @@
       },
       {
         id: "wb9",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 0,
         prompt: "Lucifer _______ against God and the laws of heaven.",
         bank: ["third", "rebelled", "war", "Satan", "lies"],
@@ -758,7 +811,7 @@
       },
       {
         id: "wb10",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 2,
         prompt: "One _______ of the angels were cast out of heaven with Lucifer.",
         bank: ["third", "rebelled", "war", "Satan", "lies"],
@@ -766,7 +819,7 @@
       },
       {
         id: "wb11",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 3,
         prompt: "Lucifer's new name was _______.",
         bank: ["third", "rebelled", "war", "Satan", "lies"],
@@ -774,7 +827,7 @@
       },
       {
         id: "wb12",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 1,
         prompt: "The most beautiful angel became a messenger of _______.",
         bank: ["third", "rebelled", "war", "Satan", "lies"],
@@ -782,7 +835,7 @@
       },
       {
         id: "wb13",
-        lessonId: 4,
+        lessonId: 6,
         sentenceIndex: 3,
         prompt: "God called the light _______ and the darkness night.",
         bank: ["day", "sun", "darkness", "first"],
@@ -790,7 +843,7 @@
       },
       {
         id: "wb14",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 3,
         prompt: "The air we breathe out is called _______.",
         bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
@@ -798,7 +851,7 @@
       },
       {
         id: "wb15",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 2,
         prompt: "Humans, plants, and animals need air to stay _______.",
         bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
@@ -806,7 +859,7 @@
       },
       {
         id: "wb16",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 3,
         prompt: "_______ is the air we breathe in.",
         bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
@@ -814,7 +867,7 @@
       },
       {
         id: "wb17",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 1,
         prompt: "The sky filled with air is called the _______.",
         bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
@@ -822,7 +875,7 @@
       },
       {
         id: "wb18",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 2,
         prompt: "_______ is all around us.",
         bank: ["alive", "oxygen", "firmament", "air", "carbon dioxide"],
@@ -832,9 +885,15 @@
 
     // Quick Quiz (Multiple Choice)
     const QUIZ_QUESTIONS = [
+      { id: "qz_t1_1", lessonId: 1, sentenceIndex: 1, prompt: "Who are the three living beings?", options: ["God the Father, God the Son, and God the Holy Spirit", "Sun, Moon, and Stars", "Plants, Animals, and People"], answer: "God the Father, God the Son, and God the Holy Spirit" },
+      { id: "qz_t1_2", lessonId: 1, sentenceIndex: 3, prompt: "Who can make something out of nothing?", options: ["Only God", "The angels", "People"], answer: "Only God" },
+      { id: "qz_t2_1", lessonId: 2, sentenceIndex: 1, prompt: "What was the name of the most beautiful and brilliant angel?", options: ["Lucifer", "Gabriel", "Michael"], answer: "Lucifer" },
+      { id: "qz_t2_2", lessonId: 2, sentenceIndex: 2, prompt: "Where did Lucifer sit?", options: ["Beside God", "In the ocean", "On the moon"], answer: "Beside God" },
+      { id: "qz_t2_3", lessonId: 2, sentenceIndex: 3, prompt: "What was Lucifer's special talent?", options: ["Singing", "Painting", "Swimming"], answer: "Singing" },
+      { id: "qz_t2_4", lessonId: 2, sentenceIndex: 3, prompt: "Who was Lucifer in charge of?", options: ["The choir", "The fish", "The trees"], answer: "The choir" },
       {
         id: "qz1",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 1,
         prompt: "Why did Lucifer think he should be made equal with God?",
         options: [
@@ -846,7 +905,7 @@
       },
       {
         id: "qz2",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 3,
         prompt: "What did Lucifer do when God begged him to change his ways?",
         options: [
@@ -858,7 +917,7 @@
       },
       {
         id: "qz3",
-        lessonId: 2,
+        lessonId: 4,
         sentenceIndex: 0,
         prompt: "What does 'high treason' mean?",
         options: [
@@ -870,7 +929,7 @@
       },
       {
         id: "qz4",
-        lessonId: 2,
+        lessonId: 4,
         sentenceIndex: 1,
         prompt: "Why did Lucifer lose his knowledge?",
         options: [
@@ -882,7 +941,7 @@
       },
       {
         id: "qz5",
-        lessonId: 2,
+        lessonId: 4,
         sentenceIndex: 2,
         prompt: "What did Lucifer tell the angels at the meeting he called?",
         options: [
@@ -894,7 +953,7 @@
       },
       {
         id: "qz6",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 1,
         prompt: "Before he rebelled, Lucifer was the messenger of what?",
         options: [
@@ -906,7 +965,7 @@
       },
       {
         id: "qz7",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 2,
         prompt: "How many angels were cast out of heaven with Lucifer?",
         options: [
@@ -918,7 +977,7 @@
       },
       {
         id: "qz8",
-        lessonId: 4,
+        lessonId: 6,
         sentenceIndex: 0,
         prompt: "What was everywhere before anything was created?",
         options: [
@@ -930,7 +989,7 @@
       },
       {
         id: "qz9",
-        lessonId: 4,
+        lessonId: 6,
         sentenceIndex: 2,
         prompt: "Where did the special light on Day 1 come from?",
         options: [
@@ -942,7 +1001,7 @@
       },
       {
         id: "qz10",
-        lessonId: 4,
+        lessonId: 6,
         sentenceIndex: 3,
         prompt: "What did God call the darkness on Day 1?",
         options: [
@@ -954,7 +1013,7 @@
       },
       {
         id: "qz11",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 1,
         prompt: "What did God create on Day 2 of creation?",
         options: [
@@ -966,7 +1025,7 @@
       },
       {
         id: "qz12",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 3,
         prompt: "Which gas is the air we breathe IN?",
         options: [
@@ -980,58 +1039,64 @@
 
     // True or False Questions
     const TRUEFALSE_QUESTIONS = [
+      { id: "tf_t1_1", lessonId: 1, sentenceIndex: 3, prompt: "True or False: Only God can make something out of nothing.", answer: "True" },
+      { id: "tf_t1_2", lessonId: 1, sentenceIndex: 1, prompt: "True or False: There were three living beings: God the Father, God the Son, and God the Holy Spirit.", answer: "True" },
+      { id: "tf_t1_3", lessonId: 1, sentenceIndex: 0, prompt: "True or False: Before anything was on earth, there was bright sunshine everywhere.", answer: "False" },
+      { id: "tf_t2_1", lessonId: 2, sentenceIndex: 0, prompt: "True or False: God created angels who could think, talk, love, and worship Him.", answer: "True" },
+      { id: "tf_t2_2", lessonId: 2, sentenceIndex: 3, prompt: "True or False: Lucifer's talent was singing, and he was the leader of the choir.", answer: "True" },
+      { id: "tf_t2_3", lessonId: 2, sentenceIndex: 2, prompt: "True or False: Lucifer sat far away from God in total darkness.", answer: "False" },
       {
         id: "tf1",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 0,
         prompt: "True or False: Lucifer left his throne to cause confusion in Heaven.",
         answer: "True"
       },
       {
         id: "tf2",
-        lessonId: 1,
+        lessonId: 3,
         sentenceIndex: 3,
         prompt: "True or False: Lucifer listened to God and changed his ways right away.",
         answer: "False"
       },
       {
         id: "tf3",
-        lessonId: 2,
+        lessonId: 4,
         sentenceIndex: 3,
         prompt: "True or False: All of the angels agreed with Lucifer and left God.",
         answer: "False"
       },
       {
         id: "tf4",
-        lessonId: 3,
+        lessonId: 5,
         sentenceIndex: 3,
         prompt: "True or False: After being cast out of heaven, Lucifer's new name was Satan.",
         answer: "True"
       },
       {
         id: "tf5",
-        lessonId: 4,
+        lessonId: 6,
         sentenceIndex: 2,
         prompt: "True or False: The light on Day 1 came from the sun.",
         answer: "False"
       },
       {
         id: "tf6",
-        lessonId: 4,
+        lessonId: 6,
         sentenceIndex: 4,
         prompt: "True or False: The evening and the morning were the first day.",
         answer: "True"
       },
       {
         id: "tf7",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 2,
         prompt: "True or False: Only humans need air to stay alive; plants do not need air.",
         answer: "False"
       },
       {
         id: "tf8",
-        lessonId: 5,
+        lessonId: 7,
         sentenceIndex: 3,
         prompt: "True or False: The air we breathe out is called carbon dioxide.",
         answer: "True"
@@ -1040,26 +1105,30 @@
 
     // 20 Bubble Pop Questions (5 options each, 1 correct answer) across all 5 lessons
     const BUBBLE_QUESTIONS = [
-      { id: "bp1", lessonId: 1, sentenceIndex: 0, prompt: "Who left his throne to cause confusion in Heaven?", choices: ["Lucifer", "Michael", "Adam", "Noah", "Gabriel"], answer: "Lucifer" },
-      { id: "bp2", lessonId: 1, sentenceIndex: 1, prompt: "Lucifer felt proud of his _______.", choices: ["beauty", "shoes", "crown", "wings", "throne"], answer: "beauty" },
-      { id: "bp3", lessonId: 1, sentenceIndex: 1, prompt: "Lucifer thought he should be made _______ with God.", choices: ["equal", "smaller", "friends", "stronger", "quiet"], answer: "equal" },
-      { id: "bp4", lessonId: 1, sentenceIndex: 2, prompt: "What grew in Lucifer's heart when angels worshipped God?", choices: ["jealousy", "happiness", "kindness", "patience", "peace"], answer: "jealousy" },
-      { id: "bp5", lessonId: 1, sentenceIndex: 3, prompt: "When God begged him to change his ways, Lucifer _______.", choices: ["refused", "listened", "obeyed", "smiled", "agreed"], answer: "refused" },
-      { id: "bp6", lessonId: 2, sentenceIndex: 0, prompt: "High treason means betrayal and _______.", choices: ["disloyalty", "kindness", "sharing", "friendship", "honesty"], answer: "disloyalty" },
-      { id: "bp7", lessonId: 2, sentenceIndex: 1, prompt: "What did Lucifer lose because he was too proud?", choices: ["knowledge", "his wings", "his voice", "his harp", "his name"], answer: "knowledge" },
-      { id: "bp8", lessonId: 2, sentenceIndex: 2, prompt: "Lucifer called a _______ to talk to the angels.", choices: ["meeting", "party", "picnic", "parade", "game"], answer: "meeting" },
-      { id: "bp9", lessonId: 2, sentenceIndex: 3, prompt: "The angels who did NOT follow Lucifer stayed _______ to God.", choices: ["faithful", "angry", "quiet", "jealous", "lost"], answer: "faithful" },
-      { id: "bp10", lessonId: 3, sentenceIndex: 0, prompt: "Lucifer continued to _______ against God and the laws of heaven.", choices: ["rebel", "sing", "pray", "bow", "listen"], answer: "rebel" },
-      { id: "bp11", lessonId: 3, sentenceIndex: 1, prompt: "Lucifer became the messenger of _______.", choices: ["lies", "truth", "love", "peace", "light"], answer: "lies" },
-      { id: "bp12", lessonId: 3, sentenceIndex: 2, prompt: "How many angels were cast out with Lucifer?", choices: ["one third", "one half", "all of them", "only two", "one tenth"], answer: "one third" },
-      { id: "bp13", lessonId: 3, sentenceIndex: 3, prompt: "What was Lucifer's new name?", choices: ["Satan", "Gabriel", "Noah", "David", "Peter"], answer: "Satan" },
-      { id: "bp14", lessonId: 4, sentenceIndex: 0, prompt: "Before anything was created, there was total _______.", choices: ["darkness", "sunshine", "rain", "wind", "trees"], answer: "darkness" },
-      { id: "bp15", lessonId: 4, sentenceIndex: 1, prompt: "On Day 1, God spoke and _______ appeared!", choices: ["light", "trees", "birds", "fish", "stars"], answer: "light" },
-      { id: "bp16", lessonId: 4, sentenceIndex: 2, prompt: "Did the special light on Day 1 come from the sun?", choices: ["No", "Yes", "Maybe", "Only at noon", "Sometimes"], answer: "No" },
-      { id: "bp17", lessonId: 4, sentenceIndex: 3, prompt: "God called the light _______.", choices: ["day", "night", "sky", "cloud", "sun"], answer: "day" },
-      { id: "bp18", lessonId: 5, sentenceIndex: 1, prompt: "What is the sky filled with air called?", choices: ["firmament", "ocean", "mountain", "forest", "desert"], answer: "firmament" },
-      { id: "bp19", lessonId: 5, sentenceIndex: 3, prompt: "What is the air we breathe IN called?", choices: ["oxygen", "carbon dioxide", "steam", "smoke", "dust"], answer: "oxygen" },
-      { id: "bp20", lessonId: 5, sentenceIndex: 3, prompt: "What is the air we breathe OUT called?", choices: ["carbon dioxide", "oxygen", "light", "rain", "wind"], answer: "carbon dioxide" }
+      { id: "bp_t1_1", lessonId: 1, sentenceIndex: 3, prompt: "Who is the only One who can make something out of nothing?", choices: ["God", "Lucifer", "Angels", "People", "Planets"], answer: "God" },
+      { id: "bp_t1_2", lessonId: 1, sentenceIndex: 2, prompt: "God created beautiful worlds and _______ in space.", choices: ["planets", "houses", "boats", "cars", "toys"], answer: "planets" },
+      { id: "bp_t2_1", lessonId: 2, sentenceIndex: 3, prompt: "What was Lucifer's special talent?", choices: ["singing", "cooking", "running", "drawing", "swimming"], answer: "singing" },
+      { id: "bp_t2_2", lessonId: 2, sentenceIndex: 3, prompt: "Who was Lucifer in charge of?", choices: ["the choir", "the ocean", "the garden", "the sun", "the moon"], answer: "the choir" },
+      { id: "bp1", lessonId: 3, sentenceIndex: 0, prompt: "Who left his throne to cause confusion in Heaven?", choices: ["Lucifer", "Michael", "Adam", "Noah", "Gabriel"], answer: "Lucifer" },
+      { id: "bp2", lessonId: 3, sentenceIndex: 1, prompt: "Lucifer felt proud of his _______.", choices: ["beauty", "shoes", "crown", "wings", "throne"], answer: "beauty" },
+      { id: "bp3", lessonId: 3, sentenceIndex: 1, prompt: "Lucifer thought he should be made _______ with God.", choices: ["equal", "smaller", "friends", "stronger", "quiet"], answer: "equal" },
+      { id: "bp4", lessonId: 3, sentenceIndex: 2, prompt: "What grew in Lucifer's heart when angels worshipped God?", choices: ["jealousy", "happiness", "kindness", "patience", "peace"], answer: "jealousy" },
+      { id: "bp5", lessonId: 3, sentenceIndex: 3, prompt: "When God begged him to change his ways, Lucifer _______.", choices: ["refused", "listened", "obeyed", "smiled", "agreed"], answer: "refused" },
+      { id: "bp6", lessonId: 4, sentenceIndex: 0, prompt: "High treason means betrayal and _______.", choices: ["disloyalty", "kindness", "sharing", "friendship", "honesty"], answer: "disloyalty" },
+      { id: "bp7", lessonId: 4, sentenceIndex: 1, prompt: "What did Lucifer lose because he was too proud?", choices: ["knowledge", "his wings", "his voice", "his harp", "his name"], answer: "knowledge" },
+      { id: "bp8", lessonId: 4, sentenceIndex: 2, prompt: "Lucifer called a _______ to talk to the angels.", choices: ["meeting", "party", "picnic", "parade", "game"], answer: "meeting" },
+      { id: "bp9", lessonId: 4, sentenceIndex: 3, prompt: "The angels who did NOT follow Lucifer stayed _______ to God.", choices: ["faithful", "angry", "quiet", "jealous", "lost"], answer: "faithful" },
+      { id: "bp10", lessonId: 5, sentenceIndex: 0, prompt: "Lucifer continued to _______ against God and the laws of heaven.", choices: ["rebel", "sing", "pray", "bow", "listen"], answer: "rebel" },
+      { id: "bp11", lessonId: 5, sentenceIndex: 1, prompt: "Lucifer became the messenger of _______.", choices: ["lies", "truth", "love", "peace", "light"], answer: "lies" },
+      { id: "bp12", lessonId: 5, sentenceIndex: 2, prompt: "How many angels were cast out with Lucifer?", choices: ["one third", "one half", "all of them", "only two", "one tenth"], answer: "one third" },
+      { id: "bp13", lessonId: 5, sentenceIndex: 3, prompt: "What was Lucifer's new name?", choices: ["Satan", "Gabriel", "Noah", "David", "Peter"], answer: "Satan" },
+      { id: "bp14", lessonId: 6, sentenceIndex: 0, prompt: "Before anything was created, there was total _______.", choices: ["darkness", "sunshine", "rain", "wind", "trees"], answer: "darkness" },
+      { id: "bp15", lessonId: 6, sentenceIndex: 1, prompt: "On Day 1, God spoke and _______ appeared!", choices: ["light", "trees", "birds", "fish", "stars"], answer: "light" },
+      { id: "bp16", lessonId: 6, sentenceIndex: 2, prompt: "Did the special light on Day 1 come from the sun?", choices: ["No", "Yes", "Maybe", "Only at noon", "Sometimes"], answer: "No" },
+      { id: "bp17", lessonId: 6, sentenceIndex: 3, prompt: "God called the light _______.", choices: ["day", "night", "sky", "cloud", "sun"], answer: "day" },
+      { id: "bp18", lessonId: 7, sentenceIndex: 1, prompt: "What is the sky filled with air called?", choices: ["firmament", "ocean", "mountain", "forest", "desert"], answer: "firmament" },
+      { id: "bp19", lessonId: 7, sentenceIndex: 3, prompt: "What is the air we breathe IN called?", choices: ["oxygen", "carbon dioxide", "steam", "smoke", "dust"], answer: "oxygen" },
+      { id: "bp20", lessonId: 7, sentenceIndex: 3, prompt: "What is the air we breathe OUT called?", choices: ["carbon dioxide", "oxygen", "light", "rain", "wind"], answer: "carbon dioxide" }
     ];
 
     // 50 Unique Insects & Sea Animals Stickers for the 50-Door Vault
@@ -1469,7 +1538,7 @@
       });
 
       const visualEl = document.getElementById("lessonVisual");
-      if (lesson.id === 4) {
+      if (lesson.id === 6) {
         visualEl.innerHTML = `
           <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row items-center gap-4">
             <div class="w-24 h-24 rounded-full border-4 border-slate-800 overflow-hidden shrink-0 flex flex-col shadow">
@@ -1481,7 +1550,7 @@
               <p class="text-xs sm:text-sm text-slate-700 mt-0.5">God called the <strong>light</strong> day, and the <strong>darkness</strong> night. Remember: this special light did not come from the sun!</p>
             </div>
           </div>`;
-      } else if (lesson.id === 5) {
+      } else if (lesson.id === 7) {
         visualEl.innerHTML = `
           <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="bg-white rounded-xl p-3 border border-sky-100 flex items-center gap-3">
@@ -2214,7 +2283,7 @@
           playGentleBoop();
           fb.className = "rounded-xl p-3 text-sm font-bold border bg-amber-50 border-amber-300 text-amber-900";
           fb.innerHTML = `Not quite! Make the top <strong>Light (Yellow)</strong> and bottom <strong>Darkness (Black)</strong>. <button id="labCircleReadBtn" type="button" class="underline font-extrabold ml-1">Read Day 1</button>`;
-          document.getElementById("labCircleReadBtn").addEventListener("click", () => jumpToReadingHint(4, 3));
+          document.getElementById("labCircleReadBtn").addEventListener("click", () => jumpToReadingHint(6, 3));
         }
       });
 
@@ -2237,7 +2306,7 @@
           playGentleBoop();
           fb.className = "mt-4 rounded-xl p-3.5 text-sm font-bold border bg-amber-50 border-amber-300 text-amber-900";
           fb.innerHTML = `Almost! Check your Day 2 notes to see which air goes where. <button id="labMatchReadBtn" type="button" class="underline font-extrabold ml-1">Go Read Day 2</button>`;
-          document.getElementById("labMatchReadBtn").addEventListener("click", () => jumpToReadingHint(5, 3));
+          document.getElementById("labMatchReadBtn").addEventListener("click", () => jumpToReadingHint(7, 3));
         }
       });
 
